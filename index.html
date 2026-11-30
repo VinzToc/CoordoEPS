@@ -123,7 +123,7 @@ textarea{width:100%;resize:vertical}
 </head>
 <body>
 <header>
- <img src="icons/logo-CoordoEPS.png" alt="" class="lg"><div class="ttl"><h1>Coordo<span class="tm">EPS</span></h1><p>Programmation annuelle de l'équipe · Mes Apps EPS</p></div>
+ <img src="icons/logo-CoordoEPS.png" alt="" class="lg"><div class="ttl"><h1>Coordo<span class="tm">EPS</span></h1><p>Programmation annuelle de l'équipe · MesAppsEPS Prof</p></div>
  <span class="sp"></span>
  <span class="msg" id="st"></span>
  <button class="btn r" data-g="share" title="Partager la programmation avec l'équipe">📤 <span class="hide-s">Partager</span></button>
@@ -351,7 +351,7 @@ function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits(
  h+=`<div class="card full"><h3>Classes</h3>${cls.length?`<div class="tw" style="max-height:420px"><table class="t"><thead><tr><th>Classe</th><th>Niveau</th><th>Enseignant</th><th>Créneaux</th><th class="n">h / sem.</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`:noClass()}
  <form id="fcl" style="margin-top:10px;border-top:1px solid var(--bd);padding-top:6px"><label>Ajouter des classes ou des groupes (noms prévus, sans élèves)</label><textarea name="noms" rows="2" placeholder="2NDE 1, 2NDE 2, 1G 1, Groupe Natation 1re… (séparés par des virgules ou un par ligne)" aria-label="Noms des classes"></textarea>
  <div class="rw"><select name="niv" aria-label="Niveau"><option value="">Niveau deviné d'après le nom</option>${NIV.map(v=>`<option>${v}</option>`).join('')}</select><button class="btn s y">＋ Ajouter</button><span class="sp"></span><span class="help">Générer :</span><input type="text" name="pre" placeholder="2NDE " style="width:90px;flex:none" aria-label="Préfixe"><input type="number" name="nb" min="1" max="30" placeholder="nb" style="width:64px" aria-label="Nombre"><button type="button" class="btn s r" data-o="gen-cl">→ 2NDE 1, 2NDE 2…</button></div></form>
- <p class="help">Utilisez si possible les noms de Pronote (ex. « 2NDE 1 ») : à la rentrée, chaque collègue pourra quand même faire correspondre un nom prévu avec sa classe réelle lors de l'import dans SuiviProf EPS.${maeCls().length?` <button class="btn s r" data-o="cl-mae">Reprendre les ${maeCls().length} classe(s) de la liste Mes Apps EPS de cet appareil</button>`:''}</p></div>`;
+ <p class="help">Utilisez si possible les noms de Pronote (ex. « 2NDE 1 ») : à la rentrée, chaque collègue pourra quand même faire correspondre un nom prévu avec sa classe réelle lors de l'import dans SuiviProf EPS.${maeCls().length?` <button class="btn s r" data-o="cl-mae">Reprendre les ${maeCls().length} classe(s) de la liste MesAppsEPS Prof de cet appareil</button>`:''}</p></div>`;
  if(oc){const k=K;h+=`<div class="card full" id="crc"><h3>Créneaux de la classe ${esc(oc)}</h3>${clChips(oc)}
  ${k.cren.map((c,i)=>`<div class="rw"><select data-k="cr" data-i="${i}" data-p="jour" aria-label="Jour">${[1,2,3,4,5,6].map(j=>`<option value="${j}" ${+c.jour===j?'selected':''}>${JOURS[j]}</option>`).join('')}</select><input type="time" data-k="cr" data-i="${i}" data-p="hd" value="${c.hd}" aria-label="Début"> → <input type="time" data-k="cr" data-i="${i}" data-p="hf" value="${c.hf}" aria-label="Fin">
  <select data-k="cr" data-i="${i}" data-p="sem" aria-label="Semaines"><option value="AB">toutes les semaines</option><option value="A" ${c.sem==='A'?'selected':''}>semaines A</option><option value="B" ${c.sem==='B'?'selected':''}>semaines B</option></select>
@@ -471,8 +471,8 @@ function renderShare(){const cls=allCls(),nb=cls.filter(c=>KL(c).cycles.length).
  h+=`<div class="card"><h3>2 · Dans SuiviProf EPS (chaque collègue)</h3><ol style="margin:0;padding-left:20px;line-height:1.7"><li>Ouvrir <b>SuiviProf EPS</b> → menu <b>📅 Organisation annuelle</b>.</li><li>Toucher <b>📥 Importer la programmation d'équipe</b> et choisir le fichier .json.</li><li>Choisir <b>son nom</b> : ses classes sont cochées. Si un nom prévu diffère du nom Pronote de la rentrée, choisir la classe correspondante dans la liste.</li><li>Valider : calendrier, créneaux, cycles et dates d'évaluation sont créés, les séances générées. Un nouvel import met à jour les cycles sans effacer les séances déjà saisies.</li></ol></div>`;
  h+=`<div class="card"><h3>3 · Tableaux et impression</h3><p class="help">Classeur .xlsx de synthèse : programmation, évaluations, emplois du temps, équipe et services, installations, heures par champ d'apprentissage, calendrier.</p><div class="bar"><button class="btn r" data-g="xlsx">⬇ Tableau de synthèse (.xlsx)</button></div>
  <div class="bar"><button class="btn r s" data-nav="edt">🗓️ Grille à imprimer</button><button class="btn r s" data-nav="prog">📚 Planning et évaluations à imprimer</button></div></div>`;
- h+=`<div class="card"><h3>4 · Mes Apps EPS</h3><p class="help">À la rentrée seulement, une fois la liste Pronote chargée : ajoute à chaque élève (feuille « ${APP} » du classeur Mes Apps EPS) les cycles programmés pour sa classe : dates, APSA, CA, enseignant, installation. ${E.length} élève(s) dans la base locale.</p>
- <div class="bar"><button class="btn" data-g="sync">💾 Enregistrer dans Mes Apps EPS</button><button class="btn r" data-g="xmae">⬇ Feuille CoordoEPS (.xlsx)</button></div><p class="msg" id="sm"></p></div>`;
+ h+=`<div class="card"><h3>4 · MesAppsEPS Prof</h3><p class="help">À la rentrée seulement, une fois la liste Pronote chargée : ajoute à chaque élève (feuille « ${APP} » du classeur MesAppsEPS Prof) les cycles programmés pour sa classe : dates, APSA, CA, enseignant, installation. ${E.length} élève(s) dans la base locale.</p>
+ <div class="bar"><button class="btn" data-g="sync">💾 Enregistrer dans MesAppsEPS Prof</button><button class="btn r" data-g="xmae">⬇ Feuille CoordoEPS (.xlsx)</button></div><p class="msg" id="sm"></p></div>`;
  h+=`<div class="card"><h3>5 · Sauvegarde</h3><p class="help">Le travail est conservé sur cet appareil. Le fichier de l'équipe sert aussi de sauvegarde : le restaurer sur un autre appareil ou le confier au prochain coordonnateur.</p>
  <div class="bar"><button class="btn r" data-g="dl">⬇ Sauvegarder</button><button class="btn r" data-g="rest">⬆ Restaurer un fichier CoordoEPS</button></div><div class="bar"><button class="btn r s" data-g="demo">🧪 Exemple</button><button class="btn k s" data-g="reset">Tout effacer</button></div></div></div>`;
  $('#view').innerHTML=h}
@@ -509,12 +509,12 @@ function synthese(){const o=O(),cls=allCls(),Kc=Object.keys(CAS);
  const ca=[['Classe','Niveau',...Kc.map(k=>k+' (h)'),'Points à vérifier'],...cls.map(cl=>{const c=caH(cl);return[cl,KL(cl).niveau,...Kc.map(k=>c[k]?r2(c[k]):0),controles(cl).join(' · ')]})];
  return xlsx([{name:'Programmation',rows:prog},{name:'Évaluations',rows:evs},{name:'Emplois du temps',rows:edt},{name:'Équipe et services',rows:eq},{name:'Installations',rows:ins},{name:'Heures par CA',rows:ca},{name:'Calendrier',rows:cal.slice(0,1).concat(cal.slice(1).sort((a,b)=>String(a[2]).localeCompare(String(b[2]))))}])}
 
-/* Mes Apps EPS : une ligne par cycle pour chaque élève de la classe */
+/* MesAppsEPS Prof : une ligne par cycle pour chaque élève de la classe */
 function lignes(cl){const K=S.classes[cl];if(!K)return[];return sortCy(K).filter(c=>c.du&&c.au).map(c=>{const cr=K.cren.filter(x=>(c.cren||[]).includes(x.id));return{Date:c.du,Fin:c.au,Cycle:c.nom,CA:c.ca||'',Enseignant:pn([...new Set(cr.map(x=>crP(cl,x)))][0]||K.prof),Installation:inN(c.inst)||[...new Set(cr.map(x=>inN(x.inst)).filter(Boolean))].join(' / '),'Créneaux':cr.map(crLab).join(' / '),'Séances':cyS(cl,c).out.length,'Évaluations':(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')}})}
 async function sync(){const m=$('#sm');try{E=await EPS.all();if(!E.length)throw new Error('aucune liste d\'élèves sur cet appareil');let n=0,k=0;
  for(const e of E){const l=lignes(e.classe);const had=e.ext&&e.ext[APP];if(!l.length&&!had)continue;await EPS.setExt(APP,e.id,{lignes:l});n++;k+=l.length}
  m.style.color='var(--ok)';m.textContent=`✅ ${n} élève(s) mis à jour (${k} ligne(s))`}catch(x){m.style.color='var(--ko)';m.textContent='❌ '+x.message}}
-async function exportMAE(){const m=$('#sm');try{const b=await EPS.exportXLSX({apps:[APP]});EPS.downloadXLSX(b,`CoordoEPS_${today()}.xlsx`);m.textContent='⬇ Export lancé'}catch(x){m.style.color='var(--ko)';m.textContent='❌ '+x.message+' (enregistrez d\'abord dans Mes Apps EPS)'}}
+async function exportMAE(){const m=$('#sm');try{const b=await EPS.exportXLSX({apps:[APP]});EPS.downloadXLSX(b,`CoordoEPS_${today()}.xlsx`);m.textContent='⬇ Export lancé'}catch(x){m.style.color='var(--ko)';m.textContent='❌ '+x.message+' (enregistrez d\'abord dans MesAppsEPS Prof)'}}
 
 /* Exemple complet */
 function demo(){if((S.profs.length||Object.values(S.classes).some(k=>k.cycles.length||k.cren.length))&&!confirm('Remplacer la programmation actuelle par l\'exemple ?'))return;
@@ -573,7 +573,7 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='in-add')S.inst.push({id:uid(),nom:'',type:'Gymnase',cap:1,rem:''});
  else if(a==='in-rm'){const id=b.dataset.id;S.inst=S.inst.filter(i=>i.id!==id);Object.values(S.classes).forEach(k=>{k.cren.forEach(c=>{if(c.inst===id)c.inst=''});k.cycles.forEach(c=>{if(c.inst===id)c.inst=''})})}
  else if(a==='cl-rm'){delete S.classes[b.dataset.c];OM='Classe retirée'}
- else if(a==='cl-mae'){const L=maeCls();L.forEach(c=>KL(c));OM=`✅ ${L.length} classe(s) ajoutée(s) depuis la liste Mes Apps EPS`}
+ else if(a==='cl-mae'){const L=maeCls();L.forEach(c=>KL(c));OM=`✅ ${L.length} classe(s) ajoutée(s) depuis la liste MesAppsEPS Prof`}
  else if(a==='gen-cl'){const f=b.closest('form'),pre=f.pre.value||'',n=Math.min(30,+f.nb.value||0);if(!pre.trim()||!n){f.pre.focus();return}f.noms.value=[f.noms.value.trim(),...[...Array(n)].map((_,i)=>pre+(i+1))].filter(Boolean).join(', ');return}
  else if(a==='ev-add'){const c=K.cycles.find(x=>x.id===b.dataset.id);(c.evals=c.evals||[]).push({type:(c.evals.length?'CCF rattrapage':'Fin de cycle'),date:evDefault(oc,c)})}
  else if(a==='ev-rm'){const c=K.cycles.find(x=>x.id===b.dataset.id);c.evals.splice(+b.dataset.i,1)}
