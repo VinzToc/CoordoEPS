@@ -82,6 +82,21 @@ tr[data-o]{cursor:pointer}
 .blk b{display:block;font-size:.8rem;font-weight:900}.blk i{font-style:normal;opacity:.8}
 .blk.ab{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.28) 6px 12px)}
 .blk.cf{outline:3px solid #ff3b3b;outline-offset:-1px}
+.blk,.tc{touch-action:none;user-select:none;-webkit-user-select:none}.blk:focus-visible,.tc:focus-visible{outline:3px solid var(--c1)}
+.blk.drg,.tc.drg{opacity:.3}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;min-height:56px;border:2px dashed var(--bd);border-radius:14px;padding:8px;margin:8px 0;background:rgba(0,0,0,.15)}
+.tray.hov{border-color:var(--c1);background:rgba(255,214,10,.08)}
+.tray>.help{align-self:center;margin:0 6px}
+.tc{border-radius:9px;padding:5px 9px;font-size:.76rem;line-height:1.25;color:#06231a;font-weight:700;border:1px solid #0006;cursor:grab;box-shadow:0 2px 6px #0005;min-width:96px}
+.tc b{display:block;font-size:.84rem;font-weight:900}
+.tc.ab{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.28) 6px 12px)}
+.wg .dc.hov{background:rgba(255,214,10,.07)}
+.wg .dc[data-n="1"]::after{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px dotted rgba(255,255,255,.12);pointer-events:none}
+.abm{position:absolute;top:2px;left:4px;font-size:.62rem;font-weight:900;color:rgba(255,255,255,.22);pointer-events:none}
+.tc.ab{min-width:70px}
+.gho{position:fixed;z-index:80;pointer-events:none;border-radius:8px;padding:3px 6px;font-size:.74rem;font-weight:800;color:#06231a;border:2px solid #fff;box-shadow:0 10px 26px #000a;opacity:.92;width:150px}
+.gho b{display:block;font-size:.82rem}.gho i{font-style:normal;display:block;background:#06231a;color:#fff59a;border-radius:5px;padding:1px 5px;margin-top:2px;width:max-content}
+.gho.no i{color:var(--ko)}.gho.ab{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.3) 6px 12px)}
 /* planning annuel */
 .gt{border:1px solid var(--bd);border-radius:14px;background:var(--cell);overflow:auto}
 .gt .gr{display:grid;grid-template-columns:130px 1fr;min-width:900px;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -145,7 +160,7 @@ textarea{width:100%;resize:vertical}
 <script src="nouveautes.js"></script>
 <script>
 {
-const APP='coordoeps',LS='CoordoEPS_v1',FMT='CoordoEPS',VER='1.1.0';
+const APP='coordoeps',LS='CoordoEPS_v1',FMT='CoordoEPS',VER=(typeof APP_VERSION!=='undefined'?APP_VERSION:'1.2.0');
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -214,7 +229,7 @@ function weeks(){if(WK)return WK;const o=O();WK=new Map();let n=0;
   let L=(n%2===0)===(o.ab==='A')?'A':'B';if(o.flip.filter(f=>f<=m).length%2)L=L==='A'?'B':'A';WK.set(m,{L:school?L:'',school});if(school)n++}
  return WK}
 const wk=d=>(weeks().get(monday(d))||{}).L||'';
-function slots(cl,du,au,ids){const cr=KL(cl).cren.filter(c=>!ids||ids.includes(c.id)),out=[],skip=[];if(!du||!au||!cr.length)return{out,skip};
+function slots(cl,du,au,ids){const cr=KL(cl).cren.filter(c=>placed(c)&&(!ids||ids.includes(c.id))),out=[],skip=[];if(!du||!au||!cr.length)return{out,skip};
  for(let d=du;d<=au;d=addD(d,1)){const w=dow(d);for(const c of cr){if(+c.jour!==w)continue;if(c.sem!=='AB'&&wk(d)!==c.sem)continue;const r=off(d,cl);if(r)skip.push({date:d,c,r});else out.push({date:d,c})}}
  return{out,skip}}
 async function vacNet(){const o=O(),y=+o.debut.slice(0,4),z=o.zone==='Corse'?'Corse':'Zone '+o.zone;
@@ -230,12 +245,19 @@ const pin=id=>{const p=PR(id);return p?((p.prenom||'')[0]||'')+((p.nom||'')[0]||
 const pcol=id=>PR(id)?.couleur||'#9fb0a6';
 const IN=id=>S.inst.find(i=>i.id===id);const inN=id=>IN(id)?.nom||'';
 const crP=(cl,c)=>c.prof||KL(cl).prof||'';
-const crLab=c=>`${JOURS[c.jour]} ${c.hd}–${c.hf}${c.sem==='AB'?'':' · sem. '+c.sem}`;
-const dur=c=>Math.max(0,tm(c.hf)-tm(c.hd))/60,wgt=c=>c.sem==='AB'?1:.5;
-const CR=()=>allCls().flatMap(cl=>KL(cl).cren.map(c=>({cl,c,prof:crP(cl,c),inst:c.inst||''})));
-const ovl=(a,b)=>+a.jour===+b.jour&&tm(a.hd)<tm(b.hf)&&tm(b.hd)<tm(a.hf)&&(a.sem==='AB'||b.sem==='AB'||a.sem===b.sem);
+const placed=c=>+c.jour>0&&!!c.hd&&!!c.hf;
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fdur=m=>Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+const durM=c=>placed(c)?Math.max(0,tm(c.hf)-tm(c.hd)):(+c.dur||120);
+const semL=c=>c.sem==='AB'?'toutes les semaines':'1 semaine sur 2 (sem. '+c.sem+')';
+const crLab=c=>placed(c)?`${JOURS[c.jour]} ${c.hd}–${c.hf}${c.sem==='AB'?'':' · sem. '+c.sem}`:`à placer · ${fdur(durM(c))}${c.sem==='AB'?'':' · sem. '+c.sem}`;
+const dur=c=>durM(c)/60,wgt=c=>c.sem==='AB'?1:.5;
+const CRa=()=>allCls().flatMap(cl=>KL(cl).cren.map(c=>({cl,c,prof:crP(cl,c),inst:c.inst||''})));
+const CR=()=>CRa().filter(x=>placed(x.c));
+const DUREES=[30,45,55,60,90,100,110,120,150,180,210,240];
+const ovl=(a,b)=>placed(a)&&placed(b)&&+a.jour===+b.jour&&tm(a.hd)<tm(b.hf)&&tm(b.hd)<tm(a.hf)&&(a.sem==='AB'||b.sem==='AB'||a.sem===b.sem);
 const teaches=(pid,cl)=>KL(cl).prof===pid||KL(cl).cren.some(c=>c.prof===pid);
-function service(pid){let h=0;const cls=new Set();for(const x of CR())if(x.prof===pid){h+=dur(x.c)*wgt(x.c);cls.add(x.cl)}return{h,cls:[...cls]}}
+function service(pid){let h=0;const cls=new Set();for(const x of CRa())if(x.prof===pid){h+=dur(x.c)*wgt(x.c);cls.add(x.cl)}return{h,cls:[...cls]}}
 /* Conflits hebdomadaires : un enseignant sur deux créneaux en même temps, une installation au-delà de sa capacité */
 function conflits(){const L=CR(),P=[],I=[],ids=new Set(),seen=new Set();
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!ovl(a.c,b.c))continue;
@@ -251,6 +273,7 @@ const sortCy=K=>[...K.cycles].sort((a,b)=>(a.du||'9').localeCompare(b.du||'9'));
 const cyInst=(cl,c,cr)=>c.inst||cr?.inst||'';
 function caH(cl){const o={};for(const c of KL(cl).cycles){if(!c.du||!c.au)continue;const k=c.ca||'';o[k]=(o[k]||0)+cyH(cl,c)}return o}
 function controles(cl){const K=KL(cl),o=O(),w=[];if(!K.cren.length){w.push('aucun créneau');return w}
+ const np=K.cren.filter(c=>!placed(c)).length;if(np)w.push(`${np} créneau(x) à placer sur la grille`);
  if(!K.prof&&K.cren.some(c=>!c.prof))w.push('enseignant non désigné');
  const cy=K.cycles;cy.filter(c=>!c.du||!c.au).forEach(c=>w.push(`« ${c.nom} » sans dates`));cy.filter(c=>c.du&&!c.ca).forEach(c=>w.push(`« ${c.nom} » sans CA`));
  const all=slots(cl,o.debut,o.fin,null).out,cov=x=>cy.filter(c=>c.du&&c.au&&c.du<=x.date&&x.date<=c.au&&(c.cren||[]).includes(x.c.id)).length;
@@ -353,43 +376,74 @@ function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits(
  <div class="rw"><select name="niv" aria-label="Niveau"><option value="">Niveau deviné d'après le nom</option>${NIV.map(v=>`<option>${v}</option>`).join('')}</select><button class="btn s y">＋ Ajouter</button><span class="sp"></span><span class="help">Générer :</span><input type="text" name="pre" placeholder="2NDE " style="width:90px;flex:none" aria-label="Préfixe"><input type="number" name="nb" min="1" max="30" placeholder="nb" style="width:64px" aria-label="Nombre"><button type="button" class="btn s r" data-o="gen-cl">→ 2NDE 1, 2NDE 2…</button></div></form>
  <p class="help">Utilisez si possible les noms de Pronote (ex. « 2NDE 1 ») : à la rentrée, chaque collègue pourra quand même faire correspondre un nom prévu avec sa classe réelle lors de l'import dans SuiviProf EPS.${maeCls().length?` <button class="btn s r" data-o="cl-mae">Reprendre les ${maeCls().length} classe(s) de la liste MesAppsEPS Prof de cet appareil</button>`:''}</p></div>`;
  if(oc){const k=K;h+=`<div class="card full" id="crc"><h3>Créneaux de la classe ${esc(oc)}</h3>${clChips(oc)}
- ${k.cren.map((c,i)=>`<div class="rw"><select data-k="cr" data-i="${i}" data-p="jour" aria-label="Jour">${[1,2,3,4,5,6].map(j=>`<option value="${j}" ${+c.jour===j?'selected':''}>${JOURS[j]}</option>`).join('')}</select><input type="time" data-k="cr" data-i="${i}" data-p="hd" value="${c.hd}" aria-label="Début"> → <input type="time" data-k="cr" data-i="${i}" data-p="hf" value="${c.hf}" aria-label="Fin">
- <select data-k="cr" data-i="${i}" data-p="sem" aria-label="Semaines"><option value="AB">toutes les semaines</option><option value="A" ${c.sem==='A'?'selected':''}>semaines A</option><option value="B" ${c.sem==='B'?'selected':''}>semaines B</option></select>
- <select data-k="cr" data-i="${i}" data-p="inst" aria-label="Installation">${optI(c.inst||'')}</select><select data-k="cr" data-i="${i}" data-p="prof" aria-label="Enseignant du créneau">${optP(c.prof||'','enseignant de la classe')}</select>
- ${cf.ids.has(c.id)?'<b class="ko" title="Conflit : voir plus bas">⚠</b>':''}<button class="btn s k" data-o="cr-rm" data-i="${i}">✕</button></div>`).join('')||'<p class="help">Aucun créneau pour le moment.</p>'}
- <div class="rw"><button class="btn s y" data-o="cr-add">＋ Créneau</button><span class="sp"></span><label class="chk" style="margin:0">Évaluation :</label><label class="chk" style="margin:0"><input type="radio" name="ev" data-k="eval" value="T" ${k.eval!=='S'?'checked':''}> trimestres</label><label class="chk" style="margin:0 0 0 8px"><input type="radio" name="ev" data-k="eval" value="S" ${k.eval==='S'?'checked':''}> semestres</label></div>
- <p class="help">« Enseignant du créneau » : à choisir seulement si ce créneau est assuré par un autre collègue (classe partagée, groupes de niveau…).</p></div>`}
- h+=`<div class="card full pr"><h3>Grille de la semaine</h3><div class="rw np"><select data-k="ef" aria-label="Afficher"><option value="all">Tous les créneaux de l'équipe</option>
+ ${k.cren.map((c,i)=>`<div class="rw"><span style="min-width:150px">${placed(c)?`<b>${JOURS[c.jour]} ${c.hd}–${c.hf}</b>`:'<b class="wa">à placer</b>'}</span>
+ <select data-k="cr" data-i="${i}" data-p="dur" aria-label="Durée">${durOpts(durM(c))}</select>
+ <select data-k="cr" data-i="${i}" data-p="sem" aria-label="Fréquence"><option value="AB">toutes les semaines</option><option value="A" ${c.sem==='A'?'selected':''}>1 sem. sur 2 (A)</option><option value="B" ${c.sem==='B'?'selected':''}>1 sem. sur 2 (B)</option></select>
+ <span class="help">${esc(inN(c.inst)||'installation ?')} · ${esc(pn(crP(oc,c))||'enseignant ?')}</span>
+ ${cf.ids.has(c.id)?'<b class="ko" title="Conflit : voir plus bas">⚠</b>':''}<span class="sp"></span><button class="btn s r" data-o="cr-ed" data-id="${c.id}">✎</button><button class="btn s k" data-o="cr-rm" data-i="${i}">✕</button></div>`).join('')||'<p class="help">Aucun créneau pour le moment.</p>'}
+ <form id="fcr" class="rw" style="border-top:1px solid var(--bd);padding-top:8px;margin-top:8px"><b>Nouveau créneau :</b><select name="dur" aria-label="Durée">${durOpts(120)}</select>
+ <select name="sem" aria-label="Fréquence"><option value="AB">toutes les semaines</option><option value="A">1 semaine sur 2</option></select><button class="btn s y">＋ Créer et placer sur la grille</button></form>
+ <div class="rw"><label class="chk" style="margin:0">Évaluation :</label><label class="chk" style="margin:0"><input type="radio" name="ev" data-k="eval" value="T" ${k.eval!=='S'?'checked':''}> trimestres</label><label class="chk" style="margin:0 0 0 8px"><input type="radio" name="ev" data-k="eval" value="S" ${k.eval==='S'?'checked':''}> semestres</label></div>
+ <p class="help">Le créneau arrive dans le bac « à placer » de la grille : faites-le glisser sur le jour et l'heure voulus, puis touchez-le pour choisir l'installation et l'enseignant (s'il diffère de celui de la classe). Un créneau « 1 semaine sur 2 » occupe une demi-colonne : à gauche = semaine A, à droite = semaine B.</p></div>`}
+ h+=`<div class="card full pr" id="grid"><h3>Grille de la semaine</h3><div class="rw np"><select data-k="ef" aria-label="Afficher"><option value="all">Tous les créneaux de l'équipe</option>
  <optgroup label="Un enseignant">${S.profs.map(p=>`<option value="p:${p.id}" ${U.ef==='p:'+p.id?'selected':''}>${esc(pn(p.id))}</option>`).join('')}</optgroup>
  <optgroup label="Une installation">${S.inst.map(i=>`<option value="i:${i.id}" ${U.ef==='i:'+i.id?'selected':''}>${esc(i.nom)}</option>`).join('')}</optgroup>
  <optgroup label="Une classe">${cls.map(c=>`<option value="c:${esc(c)}" ${U.ef==='c:'+c?'selected':''}>${esc(c)}</option>`).join('')}</optgroup></select>
- <select data-k="ew" aria-label="Semaines"><option value="">Semaines A et B</option><option value="A" ${U.ew==='A'?'selected':''}>Semaine A</option><option value="B" ${U.ew==='B'?'selected':''}>Semaine B</option></select><span class="sp"></span><button class="btn s r" data-o="print" data-p="edt">🖨 Imprimer</button></div>
- <p class="help">${esc(efLab())}${U.ew?' · semaine '+U.ew:''} · couleur = enseignant · hachures = semaines A ou B seulement · contour rouge = conflit · touchez un créneau pour le modifier.</p>${grille(cf)}
+ <select data-k="ew" aria-label="Semaines"><option value="">Semaines A et B</option><option value="A" ${U.ew==='A'?'selected':''}>Semaine A</option><option value="B" ${U.ew==='B'?'selected':''}>Semaine B</option></select><label class="chk" style="margin:0"><input type="checkbox" data-k="sat" ${U.sat?'checked':''}> samedi</label><span class="sp"></span><button class="btn s r" data-o="print" data-p="edt">🖨 Imprimer</button></div>
+ <p class="help">${esc(efLab())}${U.ew?' · semaine '+U.ew:''} · couleur = enseignant · demi-colonne hachurée = 1 semaine sur 2 (gauche A, droite B) · contour rouge = conflit · glissez un créneau pour le déplacer (au bac pour le retirer de la grille), touchez-le pour l'installation et l'enseignant.</p>${tray()}${grille(cf)}
  <div class="lgd">${S.profs.map(p=>`<span><span class="dot" style="background:${p.couleur}"></span>${esc(pn(p.id))}</span>`).join('')}</div></div>`;
  h+=`<div class="card full"><h3>Conflits d'emploi du temps</h3>${cf.P.length||cf.I.length?'<ul style="margin:0;padding-left:20px">'+cf.P.map(({a,b})=>`<li class="ko"><b>${esc(pn(a.prof))}</b> a deux classes en même temps : ${esc(a.cl)} (${esc(crLab(a.c))}) et ${esc(b.cl)} (${esc(crLab(b.c))})</li>`).join('')
   +cf.I.map(x=>`<li class="wa"><b>${esc(inN(x.inst))}</b> (${x.cap} classe${x.cap>1?'s':''} max.) : ${x.g.map(y=>esc(y.cl)+' '+esc(crLab(y.c))).join(' · ')}</li>`).join('')+'</ul><p class="help">Les conflits d\'installation tiennent compte de l\'installation habituelle des créneaux ; le détail date par date (installation propre à chaque cycle) est dans Programmation.</p>':'<p class="ok">✓ Aucun conflit d\'enseignant ni d\'installation.</p>'}</div></div>`;
- $('#view').innerHTML=h;if(U.scr){const c=$('#crc');c&&c.scrollIntoView({block:'start'});U.scr=0}}
+ $('#view').innerHTML=h;if(U.scr){const c=U.scr==='grid'?null:$('#crc');if(c)c.scrollIntoView({block:'start'});U.scr=0}}
+function durOpts(v){const L=[...new Set([...DUREES,v])].sort((a,b)=>a-b);return L.map(m=>`<option value="${m}" ${m===v?'selected':''}>${fdur(m)}</option>`).join('')}
 function efLab(){const[t,v]=String(U.ef).split(/:(.*)/);return t==='p'?'Enseignant : '+pn(v):t==='i'?'Installation : '+inN(v):t==='c'?'Classe : '+v:'Toute l\'équipe'}
-function grille(cf){const[t,v]=String(U.ef).split(/:(.*)/);let L=CR().filter(x=>t==='p'?x.prof===v:t==='i'?x.inst===v:t==='c'?x.cl===v:true);
- if(U.ew)L=L.filter(x=>x.c.sem==='AB'||x.c.sem===U.ew);
- if(!L.length)return '<div class="empty"><b>Aucun créneau à afficher</b>Ajoutez des créneaux aux classes ci-dessus.</div>';
- const days=[1,2,3,4,5,...(L.some(x=>+x.c.jour===6)?[6]:[])];let h0=Math.min(480,...L.map(x=>tm(x.c.hd))),h1=Math.max(1080,...L.map(x=>tm(x.c.hf)));h0=Math.floor(h0/60)*60;h1=Math.ceil(h1/60)*60;
- const PX=1.1,H=(h1-h0)*PX;let g=`<div class="wg" style="--nd:${days.length};--h:${H}px"><div class="dh"></div>${days.map(d=>`<div class="dh">${JL[d]}</div>`).join('')}<div class="hc">`;
+const flt=L=>{const[t,v]=String(U.ef).split(/:(.*)/);L=L.filter(x=>t==='p'?x.prof===v:t==='i'?x.inst===v:t==='c'?x.cl===v:true);return U.ew?L.filter(x=>x.c.sem==='AB'||x.c.sem===U.ew):L};
+let G={h0:480,h1:1080,PX:1.1};
+function tray(){const L=flt(CRa().filter(x=>!placed(x.c)));
+ return `<div class="tray np" id="tray" aria-label="Créneaux à placer">${L.length?'<span class="help">À placer :</span>':''}${L.map(x=>`<div class="tc${x.c.sem!=='AB'?' ab':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="background-color:${pcol(x.prof)}" title="Faire glisser sur la grille">
+  <b>${esc(x.cl)}</b>${fdur(durM(x.c))}${x.c.sem!=='AB'?' · sem. '+x.c.sem:''}<br><i style="font-style:normal;opacity:.8">${esc(pin(x.prof)||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`).join('')||'<span class="help">Bac des créneaux à placer : vide. Créez un créneau dans la carte de la classe, ou glissez ici un créneau de la grille pour le retirer.</span>'}</div>`}
+function grille(cf){const L=flt(CR());
+ const days=[1,2,3,4,5,...(U.sat||L.some(x=>+x.c.jour===6)?[6]:[])];let h0=Math.min(480,...L.map(x=>tm(x.c.hd))),h1=Math.max(1080,...L.map(x=>tm(x.c.hf)));h0=Math.floor(h0/60)*60;h1=Math.ceil(h1/60)*60;
+ const PX=1.1,H=(h1-h0)*PX;G={h0,h1,PX};let g=`<div class="wg" style="--nd:${days.length};--h:${H}px"><div class="dh"></div>${days.map(d=>`<div class="dh">${JL[d]}</div>`).join('')}<div class="hc">`;
  for(let m=h0;m<=h1;m+=60)g+=`<span style="top:${(m-h0)*PX}px">${m/60}h</span>`;g+='</div>';
  for(const d of days){const D=L.filter(x=>+x.c.jour===d).sort((a,b)=>tm(a.c.hd)-tm(b.c.hd)||a.cl.localeCompare(b.cl));
-  const lanes=[];D.forEach(x=>{let i=lanes.findIndex(e=>e<=tm(x.c.hd));if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=tm(x.c.hf);x.l=i});
-  const n=Math.max(1,lanes.length);g+=`<div class="dc">`;for(let m=h0+60;m<h1;m+=60)g+=`<div class="hl" style="top:${(m-h0)*PX}px"></div>`;
+  const lanes=[];D.forEach(x=>{const s0=tm(x.c.hd),need=x.c.sem==='A'?[0]:x.c.sem==='B'?[1]:[0,1];let i=lanes.findIndex(l=>need.every(k=>l[k]<=s0));if(i<0){i=lanes.length;lanes.push([0,0])}need.forEach(k=>lanes[i][k]=tm(x.c.hf));x.l=i});
+  const n=Math.max(1,lanes.length);g+=`<div class="dc" data-d="${d}" data-n="${n}">${U.ew||n>1?'':'<span class="abm">A</span><span class="abm" style="left:auto;right:4px">B</span>'}`;for(let m=h0+60;m<h1;m+=60)g+=`<div class="hl" style="top:${(m-h0)*PX}px"></div>`;
   g+=D.map(x=>{const top=(tm(x.c.hd)-h0)*PX,hh=Math.max(18,(tm(x.c.hf)-tm(x.c.hd))*PX-2);
-   return `<div class="blk${x.c.sem!=='AB'?' ab':''}${cf.ids.has(x.c.id)?' cf':''}" data-o="blk" data-c="${esc(x.cl)}" data-id="${x.c.id}" style="top:${top}px;height:${hh}px;left:calc(${x.l*100/n}% + 2px);width:calc(${100/n}% - 4px);background-color:${pcol(x.prof)}" title="${esc(x.cl+' · '+crLab(x.c)+(x.prof?' · '+pn(x.prof):'')+(x.inst?' · '+inN(x.inst):''))}">
+   return `<div class="blk${x.c.sem!=='AB'?' ab':''}${cf.ids.has(x.c.id)?' cf':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="top:${top}px;height:${hh}px;left:calc(${(x.l+(x.c.sem==='B'&&!U.ew?.5:0))*100/n}% + 2px);width:calc(${(x.c.sem==='AB'||U.ew?1:.5)*100/n}% - 4px);background-color:${pcol(x.prof)}" title="${esc(x.cl+' · '+crLab(x.c)+(x.prof?' · '+pn(x.prof):'')+(x.inst?' · '+inN(x.inst):''))}">
    <b>${esc(x.cl)}</b>${x.c.hd}–${x.c.hf}${x.c.sem!=='AB'?' · '+x.c.sem:''}<br><i>${esc(pin(x.prof)||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`}).join('')+'</div>'}
  return g+'</div>'}
-function crModal(cl,id){const k=KL(cl),c=k.cren.find(x=>x.id===id);if(!c)return;
- modal(`<h3>Créneau · ${esc(cl)}</h3><form id="f"><div class="rw"><label>Jour<select name="jour">${[1,2,3,4,5,6].map(j=>`<option value="${j}" ${+c.jour===j?'selected':''}>${JL[j]}</option>`).join('')}</select></label><label>Début<input type="time" name="hd" value="${c.hd}"></label><label>Fin<input type="time" name="hf" value="${c.hf}"></label>
- <label>Semaines<select name="sem"><option value="AB">toutes</option><option value="A" ${c.sem==='A'?'selected':''}>A</option><option value="B" ${c.sem==='B'?'selected':''}>B</option></select></label></div>
- <label>Installation habituelle<select name="inst">${optI(c.inst||'')}</select></label><label>Enseignant du créneau<select name="prof">${optP(c.prof||'','enseignant de la classe ('+(pn(k.prof)||'non désigné')+')')}</select></label>
+function crModal(cl,id){const k=KL(cl),c=k.cren.find(x=>x.id===id);if(!c)return;const pl=placed(c);
+ modal(`<h3>Créneau · ${esc(cl)}</h3><p class="help">${pl?esc(JL[c.jour]+' '+c.hd+'–'+c.hf):'Pas encore placé sur la grille'} · ${esc(semL(c))}</p><form id="f">
+ <label>Installation<select name="inst">${optI(c.inst||'')}</select></label><label>Enseignant du créneau<select name="prof">${optP(c.prof||'','enseignant de la classe ('+(pn(k.prof)||'non désigné')+')')}</select></label>
+ <div class="rw"><label>Jour<select name="jour"><option value="0">— à placer —</option>${[1,2,3,4,5,6].map(j=>`<option value="${j}" ${+c.jour===j?'selected':''}>${JL[j]}</option>`).join('')}</select></label><label>Début<input type="time" name="hd" value="${c.hd||''}" step="300"></label><label>Durée<select name="dur">${durOpts(durM(c))}</select></label>
+ <label>Fréquence<select name="sem"><option value="AB">toutes les semaines</option><option value="A" ${c.sem==='A'?'selected':''}>1 sur 2 (A)</option><option value="B" ${c.sem==='B'?'selected':''}>1 sur 2 (B)</option></select></label></div>
  <div class="bar"><button class="btn">Enregistrer</button><button type="button" class="btn k" id="del">Supprimer</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button></div></form>`,m=>{
-  m.querySelector('#f').onsubmit=e=>{e.preventDefault();const f=e.target;Object.assign(c,{jour:+f.jour.value,hd:f.hd.value,hf:f.hf.value<f.hd.value?f.hd.value:f.hf.value,sem:f.sem.value,inst:f.inst.value,prof:f.prof.value});save();close();render()};
+  m.querySelector('#f').onsubmit=e=>{e.preventDefault();const f=e.target,j=+f.jour.value,d=+f.dur.value;Object.assign(c,{sem:f.sem.value,inst:f.inst.value,prof:f.prof.value,dur:d});
+   if(j&&f.hd.value){const a=tm(f.hd.value);Object.assign(c,{jour:j,hd:hm(a),hf:hm(Math.min(23*60+55,a+d))})}else Object.assign(c,{jour:0,hd:'',hf:''});save();close();render()};
   confirmBtn(m.querySelector('#del'),()=>{k.cren=k.cren.filter(x=>x!==c);k.cycles.forEach(y=>y.cren=(y.cren||[]).filter(x=>x!==id));save();close();render()})})}
+
+/* Glisser-déposer (souris, stylet, doigt) : bac ⇄ grille, déplacement dans la grille ; un simple appui ouvre la fenêtre du créneau */
+let DR=null;
+function dropAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return null;if(el.closest('#tray'))return{tray:1};const dc=el.closest('.wg .dc');if(!dc)return null;
+ const r=dc.getBoundingClientRect(),d=DR.dm,n=+dc.dataset.n||1,lw=r.width/n,fx=((e.clientX-r.left)%lw)/lw;let m=G.h0+(e.clientY-DR.off-r.top)/G.PX;m=Math.round(m/5)*5;m=Math.max(G.h0,Math.min(G.h1-d,m));
+ const sem=DR.c.sem==='AB'?'AB':U.ew||(fx<.5?'A':'B');return{dc,day:+dc.dataset.d,m,sem}}
+$('#view').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-drag]');if(!b||e.button>0)return;const c=KL(b.dataset.c).cren.find(x=>x.id===b.dataset.id);if(!c)return;
+ const r=b.getBoundingClientRect();DR={b,cl:b.dataset.c,c,x0:e.clientX,y0:e.clientY,off:b.classList.contains('blk')?e.clientY-r.top:Math.min(14,r.height/2),dm:durM(c),go:false};
+ try{b.setPointerCapture(e.pointerId)}catch(x){}});
+$('#view').addEventListener('pointermove',e=>{if(!DR)return;if(!DR.go){if(Math.hypot(e.clientX-DR.x0,e.clientY-DR.y0)<6)return;DR.go=true;DR.b.classList.add('drg');
+  const g=DR.g=document.createElement('div');g.className='gho';g.style.background=pcol(crP(DR.cl,DR.c));if(DR.c.sem!=='AB'){g.style.width='92px';g.classList.add('ab')}g.style.height=Math.max(34,DR.dm*G.PX)+'px';document.body.appendChild(g)}
+ e.preventDefault();const t=dropAt(e);document.querySelectorAll('.wg .dc.hov,.tray.hov').forEach(x=>x.classList.remove('hov'));if(t?.dc)t.dc.classList.add('hov');if(t?.tray)$('#tray').classList.add('hov');
+ const g=DR.g;g.style.left=(e.clientX-20)+'px';g.style.top=(e.clientY-DR.off)+'px';g.classList.toggle('no',!t);
+ g.innerHTML=`<b>${esc(DR.cl)}</b>${fdur(DR.dm)}<i>${t?.dc?JOURS[t.day]+' '+hm(t.m)+(t.sem!=='AB'?' · sem. '+t.sem:''):t?.tray?'retirer de la grille':'déposer sur la grille'}</i>`});
+function dragEnd(e,ok){const d=DR;DR=null;if(!d)return;document.querySelectorAll('.hov').forEach(x=>x.classList.remove('hov'));d.b.classList.remove('drg');
+ if(!d.go){if(ok)crModal(d.cl,d.c.id);return}DR=d;const t=ok?dropAt(e):null;DR=null;d.g.remove();if(!t)return;
+ if(t.tray){if(!placed(d.c))return;Object.assign(d.c,{dur:d.dm,jour:0,hd:'',hf:''});OM=`${d.cl} : créneau remis dans le bac`}
+ else{Object.assign(d.c,{dur:d.dm,jour:t.day,hd:hm(t.m),hf:hm(t.m+d.dm),sem:t.sem});OM=`${d.cl} : ${JL[t.day]} ${hm(t.m)}–${hm(t.m+d.dm)}${t.sem!=='AB'?' · semaine '+t.sem:''}`}
+ U.scr='grid';save();render()}
+$('#view').addEventListener('pointerup',e=>dragEnd(e,true));
+$('#view').addEventListener('pointercancel',e=>dragEnd(e,false));
+$('#view').addEventListener('keydown',e=>{const b=e.target.closest('[data-drag]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();crModal(b.dataset.c,b.dataset.id)}});
 
 /* 4. Programmation */
 function renderProg(){const cls=allCls(),oc=selCl();
@@ -455,7 +509,7 @@ function copyModal(src){const S0=KL(src),cls=allCls().filter(c=>c!==src);
 /* 5. Partage */
 function profCls(pid){return allCls().filter(cl=>teaches(pid,cl))}
 function pack(pid){const o={format:FMT,v:1,app:VER,genere:new Date().toISOString(),etab:S.etab,auteur:S.auteur,annee:annee(),org:O(),profs:S.profs,inst:S.inst,classes:{}};
- for(const cl of allCls()){const K=KL(cl);if(!K.cren.length&&!K.cycles.length)continue;if(pid&&!teaches(pid,cl))continue;o.classes[cl]={...K,effectif:eff(cl)}}
+ for(const cl of allCls()){const K=KL(cl);if(!K.cren.length&&!K.cycles.length)continue;if(pid&&!teaches(pid,cl))continue;o.classes[cl]={...K,cren:K.cren.filter(placed),effectif:eff(cl)}}
  if(pid)o.pour=pid;return o}
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').replace(/^_|_$/g,'');
 function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -503,7 +557,7 @@ function synthese(){const o=O(),cls=allCls(),Kc=Object.keys(CAS);
  const cal=[['Type','Nom','Du','Au','Classes'],...o.vac.map(v=>['Vacances',v.nom,v.du,v.au,'']),...[...ferMap()].filter(([d])=>d>=o.debut&&d<=o.fin).map(([d,n])=>['Férié',n,d,d,'']),...o.inter.map(x=>['Période interruptive',x.nom,x.du,x.au,x.classes.join(', ')||'toutes']),...o.per.T.map(p=>['Trimestre',p.nom,p.du,p.au,'']),...o.per.S.map(p=>['Semestre',p.nom,p.du,p.au,''])];
  const eq=[['Enseignant','Statut','Classes','EPS h/sem.','AS (h)','Total','ORS','Écart'],...S.profs.map(p=>{const s=service(p.id),t=s.h+(+p.as||0);return[pn(p.id),STAT[p.statut]?.[0]||'',s.cls.join(', '),r2(s.h),+p.as||0,r2(t),+p.ors||0,r2(t-(+p.ors||0))]})];
  const ins=[['Installation','Type','Capacité (classes)','Remarque'],...S.inst.map(i=>[i.nom,i.type,+i.cap||1,i.rem||''])];
- const edt=[['Classe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CR().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',JL[x.c.jour],x.c.hd,x.c.hf,x.c.sem==='AB'?'A et B':x.c.sem,pn(x.prof),inN(x.inst)])];
+ const edt=[['Classe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CRa().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',placed(x.c)?JL[x.c.jour]:'à placer',x.c.hd||'',x.c.hf||fdur(durM(x.c)),x.c.sem==='AB'?'A et B':x.c.sem,pn(x.prof),inN(x.inst)])];
  const evs=[['Date','Type','Classe','Niveau','APSA','CA','Enseignant','Horaire','Installation'],...allEvals().filter(x=>!x.per).map(x=>[x.date,x.type,x.cl,KL(x.cl).niveau,x.c.nom,x.c.ca||'',pn(x.prof),x.cr?x.cr.hd+'–'+x.cr.hf:'pas de séance ce jour',inN(x.inst)])];
  const prog=[['Classe','Niveau','Enseignant','APSA','CA','Du','Au','Créneaux','Installation','Séances','Heures','Évaluations'],...cls.flatMap(cl=>sortCy(KL(cl)).map(c=>{const r=cyS(cl,c);return[cl,KL(cl).niveau,pn(KL(cl).prof),c.nom,c.ca||'',c.du||'',c.au||'',KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(crLab).join(' / '),inN(c.inst)||[...new Set(KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(x=>inN(x.inst)).filter(Boolean))].join(' / '),r.out.length,r2(r.out.reduce((n,x)=>n+dur(x.c),0)),(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')]}))];
  const ca=[['Classe','Niveau',...Kc.map(k=>k+' (h)'),'Points à vérifier'],...cls.map(cl=>{const c=caH(cl);return[cl,KL(cl).niveau,...Kc.map(k=>c[k]?r2(c[k]):0),controles(cl).join(' · ')]})];
@@ -550,16 +604,17 @@ $('#view').addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!k)re
  else if(k==='pf'){const p=PR(t.dataset.id),f=t.dataset.p;p[f]=f==='ors'||f==='as'?+val||0:f==='nom'?val.trim().toUpperCase():val.trim();if(f==='statut')p.ors=STAT[val][1]}
  else if(k==='in'){const i=IN(t.dataset.id),f=t.dataset.p;i[f]=f==='cap'?Math.max(1,+val||1):val.trim()}
  else if(k==='kniv')KL(t.dataset.c).niveau=val;else if(k==='kprof')KL(t.dataset.c).prof=val;
- else if(k==='cr'){const c=K.cren[+t.dataset.i],f=t.dataset.p;c[f]=f==='jour'?+val:val;if(f==='hd'&&c.hf<c.hd)c.hf=c.hd}
+ else if(k==='cr'){const c=K.cren[+t.dataset.i],f=t.dataset.p;if(f==='dur'){c.dur=+val;if(placed(c))c.hf=hm(Math.min(23*60+55,tm(c.hd)+c.dur))}else c[f]=val}
  else if(k==='eval')K.eval=val;
  else if(k==='cy'){const c=K.cycles.find(x=>x.id===t.dataset.id),f=t.dataset.p;c[f]=f==='nom'?val.trim()||c.nom:val;if(f==='nom'&&val in APSA)c.ca=caOf(val);if(f==='du'&&c.au&&c.au<val)c.au=val}
  else if(k==='ev'){const c=K.cycles.find(x=>x.id===t.dataset.id);c.evals[+t.dataset.i][t.dataset.p]=val}
  else if(k==='cyc-cr'){const c=K.cycles.find(x=>x.id===t.dataset.id);c.cren=(c.cren||[]).filter(x=>x!==val);if(t.checked)c.cren.push(val)}
  else if(k==='ef'||k==='ew'||k==='pc'||k==='pn'){U[k]=val;return render()}
+ else if(k==='sat'){U.sat=t.checked;return render()}
  save();render()});
 $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o,o=O(),oc=selCl(),K=oc?KL(oc):null;
  if(a==='cl'||a==='pcl'){U.cl=b.dataset.c;U.scr=1;if(a==='pcl'&&U.view!=='prog')U.view='prog';return render()}
- if(a==='blk')return crModal(b.dataset.c,b.dataset.id);
+ if(a==='cr-ed')return crModal(oc,b.dataset.id);
  if(a==='print'){const c=b.closest('.card');document.body.dataset.pr=b.dataset.p;c.classList.add('prx');setTimeout(()=>{print();delete document.body.dataset.pr;c.classList.remove('prx')},50);return}
  if(/-rm$/.test(a)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Supprimer ?';return}
  if(a==='vac-add')o.vac.push({nom:'Vacances',du:o.debut,au:o.debut});
@@ -578,7 +633,6 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='ev-add'){const c=K.cycles.find(x=>x.id===b.dataset.id);(c.evals=c.evals||[]).push({type:(c.evals.length?'CCF rattrapage':'Fin de cycle'),date:evDefault(oc,c)})}
  else if(a==='ev-rm'){const c=K.cycles.find(x=>x.id===b.dataset.id);c.evals.splice(+b.dataset.i,1)}
  else if(a==='next')return nextModal();
- else if(a==='cr-add'){const l=K.cren[K.cren.length-1],c={id:uid(),jour:l?l.jour:1,hd:l?l.hd:'08:00',hf:l?l.hf:'10:00',sem:'AB',inst:l?l.inst:'',prof:''};K.cren.push(c);K.cycles.forEach(y=>{if(!y.cren||y.cren.length===K.cren.length-1)(y.cren=y.cren||[]).push(c.id)})}
  else if(a==='cr-rm'){const id=K.cren[+b.dataset.i].id;K.cren.splice(+b.dataset.i,1);K.cycles.forEach(c=>c.cren=(c.cren||[]).filter(x=>x!==id))}
  else if(a==='cy-add'){const l=sortCy(K).filter(c=>c.au).pop(),du=l?addD(l.au,1):'';K.cycles.push({id:uid(),nom:'Nouveau cycle',ca:'',du,au:'',inst:'',cren:K.cren.map(x=>x.id)})}
  else if(a==='cy-rm')K.cycles=K.cycles.filter(c=>c.id!==b.dataset.id);
@@ -588,6 +642,9 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  save();render()});
 $('#view').addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  if(f.id==='fint'){O().inter.push({id:uid(),nom:f.nom.value.trim(),du:f.du.value,au:f.au.value<f.du.value?f.du.value:f.au.value,classes:[...f.querySelectorAll('[name=cl]:checked')].map(x=>x.value)});OM='✅ Période ajoutée'}
+ else if(f.id==='fcr'){const oc=selCl(),K=KL(oc),c={id:uid(),jour:0,hd:'',hf:'',dur:+f.dur.value,sem:f.sem.value,inst:'',prof:''};K.cren.push(c);
+  K.cycles.forEach(y=>{if(!y.cren||y.cren.length===K.cren.length-1)(y.cren=y.cren||[]).push(c.id)});if(String(U.ef).startsWith('c:')||String(U.ef).startsWith('i:'))U.ef='c:'+oc;if(U.ew&&c.sem!=='AB'&&c.sem!==U.ew)U.ew='';
+  OM=`✅ Créneau de ${fdur(c.dur)} créé : faites-le glisser du bac sur la grille`;U.scr='grid';save();render();$('#grid')?.scrollIntoView({block:'start'});return}
  else if(f.id==='fcl'){const L=[...new Set(f.noms.value.split(/[,;\n]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))],nv=f.niv.value;if(!L.length)return;
   let n=0;for(const c of L){if(S.classes[c])continue;KL(c);if(nv)S.classes[c].niveau=nv;n++}U.cl=L[0];OM=`✅ ${n} classe(s) ajoutée(s)${n<L.length?' ('+(L.length-n)+' déjà présente(s))':''} : réglez niveau, enseignant et créneaux`}
  save();render()});

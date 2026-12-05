@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.2.0",
+  "date": "2026-12-05",
+  "titre": "Emplois du temps au glisser-déposer",
+  "items": [
+   "Nouveau créneau : choisissez seulement sa durée et sa fréquence (toutes les semaines ou 1 semaine sur 2) ; il arrive dans le bac « à placer » au-dessus de la grille.",
+   "Faites glisser les créneaux sur la grille, à la souris ou au doigt : l'horaire s'affiche pendant le déplacement (pas de 5 minutes). Déplacez-les librement, ou remettez-les dans le bac.",
+   "Un créneau « 1 semaine sur 2 » occupe une demi-colonne : déposé à gauche = semaine A, à droite = semaine B.",
+   "Touchez un créneau pour choisir l'installation et l'enseignant, ou régler jour, début, durée et fréquence.",
+   "Option « samedi » pour afficher la colonne du samedi ; les créneaux non placés sont signalés dans les contrôles et ne sont pas transmis à SuiviProf EPS."
+  ]
+ },
+ {
   "v": "1.1.6",
   "date": "2026-11-30",
   "items": [
