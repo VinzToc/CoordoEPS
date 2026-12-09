@@ -1,5 +1,13 @@
 [
   {
+    "v": "1.9.0",
+    "date": "2026-12-09",
+    "items": [
+      "Groupes d'enseignement 👥 : un second co-responsable peut être désigné (trois enseignants par groupe), pour les menus d'activités de 1re et de Terminale.",
+      "Chacun des trois enseignants voit les heures du groupe dans son service, ses conflits, sa grille, son fichier de programmation et son import SuiviProf EPS."
+    ]
+  },
+  {
     "v": "1.8.0",
     "date": "2026-12-09",
     "items": [
