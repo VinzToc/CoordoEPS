@@ -258,8 +258,9 @@ const pin=id=>{const p=PR(id);return p?((p.prenom||'')[0]||'')+((p.nom||'')[0]||
 const pcol=id=>PR(id)?.couleur||'#9fb0a6';
 /* AS, sections sportives, groupes projets : couleur pâle de l'enseignant (+ bordure pointillée) pour les distinguer des heures de classe */
 const PALE_NIV=['AS','Section sportive','Groupe projet'];const isPale=cl=>PALE_NIV.includes((S.classes[cl]||{}).niveau);
-function pale(h){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h||'');if(!m)return h;return '#'+[m[1],m[2],m[3]].map(x=>Math.round(parseInt(x,16)+(255-parseInt(x,16))*.62).toString(16).padStart(2,'0')).join('')}
+function pale(h){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h||'');if(!m)return h;return '#'+[m[1],m[2],m[3]].map(x=>Math.round(parseInt(x,16)+(255-parseInt(x,16))*.72).toString(16).padStart(2,'0')).join('')}
 const ccol=(cl,prof)=>isPale(cl)?pale(pcol(prof)):pcol(prof);
+const who=x=>{const[t,v]=String(U.ef).split(/:(.*)/);return t==='p'&&profsOf(x).includes(v)?v:x.prof};
 const IN=id=>S.inst.find(i=>i.id===id);const inN=id=>IN(id)?.nom||'';
 const crP=(cl,c)=>c.prof||KL(cl).prof||'';
 const placed=c=>+c.jour>0&&!!c.hd&&!!c.hf;
@@ -475,7 +476,7 @@ function efLab(){const[t,v]=String(U.ef).split(/:(.*)/);return t==='p'?'Enseigna
 const flt=L=>{const[t,v]=String(U.ef).split(/:(.*)/);L=L.filter(x=>t==='p'?profsOf(x).includes(v):t==='i'?x.inst===v:t==='c'?x.cl===v:true);return U.ew?L.filter(x=>x.c.sem==='AB'||x.c.sem==='2'||x.c.sem===U.ew):L};
 let G={h0:480,h1:1080,PX:1.1};
 function tray(){const L=flt(CRa().filter(x=>!placed(x.c)));
- return `<div class="tray np" id="tray" aria-label="Créneaux à placer">${L.length?'<span class="help">À placer :</span>':''}${L.map(x=>`<div class="tc${x.c.sem!=='AB'?' ab':''}${isPale(x.cl)?' pl2':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="background-color:${ccol(x.cl,x.prof)}" title="Faire glisser sur la grille">
+ return `<div class="tray np" id="tray" aria-label="Créneaux à placer">${L.length?'<span class="help">À placer :</span>':''}${L.map(x=>`<div class="tc${x.c.sem!=='AB'?' ab':''}${isPale(x.cl)?' pl2':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="background-color:${ccol(x.cl,who(x))}" title="Faire glisser sur la grille">
   <b>${esc(x.cl)}</b>${fdur(durM(x.c))}${x.c.sem!=='AB'?' · 1 sem./2':''}<br><i style="font-style:normal;opacity:.8">${esc(profsOf(x).map(pin).join('+')||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`).join('')||'<span class="help">Bac des créneaux à placer : vide. Créez des créneaux dans la tuile « Créer les créneaux des classes / groupes », ou glissez ici un créneau de la grille pour le retirer.</span>'}</div>`}
 function grille(cf){const L=flt(CR());
  const days=[1,2,3,4,5,...(U.sat||L.some(x=>+x.c.jour===6)?[6]:[])];let h0=Math.min(480,...L.map(x=>tm(x.c.hd))),h1=Math.max(1080,...L.map(x=>tm(x.c.hf)));h0=Math.floor(h0/60)*60;h1=Math.ceil(h1/60)*60;
@@ -485,7 +486,7 @@ function grille(cf){const L=flt(CR());
   const lanes=[];D.forEach(x=>{const s0=tm(x.c.hd),need=x.c.sem==='A'?[0]:x.c.sem==='B'?[1]:[0,1];let i=lanes.findIndex(l=>need.every(k=>l[k]<=s0));if(i<0){i=lanes.length;lanes.push([0,0])}need.forEach(k=>lanes[i][k]=tm(x.c.hf));x.l=i});
   const n=Math.max(1,lanes.length);g+=`<div class="dc" data-d="${d}" data-n="${n}">${U.ew||n>1?'':'<span class="abm">A</span><span class="abm" style="left:auto;right:4px">B</span>'}`;for(let m=h0+60;m<h1;m+=60)g+=`<div class="hl" style="top:${(m-h0)*PX}px"></div>`;
   g+=D.map(x=>{const top=(tm(x.c.hd)-h0)*PX,hh=Math.max(18,(tm(x.c.hf)-tm(x.c.hd))*PX-2);
-   return `<div class="blk${x.c.sem!=='AB'?' ab':''}${isPale(x.cl)?' pl2':''}${cf.ids.has(x.c.id)?' cf':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="top:${top}px;height:${hh}px;left:calc(${(x.l+(x.c.sem==='B'&&!U.ew?.5:0))*100/n}% + 2px);width:calc(${(x.c.sem==='AB'||U.ew?1:.5)*100/n}% - 4px);background-color:${ccol(x.cl,x.prof)}" title="${esc(x.cl+' · '+crLab(x.c)+(x.prof?' · '+profsOf(x).map(pn).join(' + '):'')+(x.inst?' · '+inN(x.inst):''))}">
+   return `<div class="blk${x.c.sem!=='AB'?' ab':''}${isPale(x.cl)?' pl2':''}${cf.ids.has(x.c.id)?' cf':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="top:${top}px;height:${hh}px;left:calc(${(x.l+(x.c.sem==='B'&&!U.ew?.5:0))*100/n}% + 2px);width:calc(${(x.c.sem==='AB'||U.ew?1:.5)*100/n}% - 4px);background-color:${ccol(x.cl,who(x))}" title="${esc(x.cl+' · '+crLab(x.c)+(x.prof?' · '+profsOf(x).map(pn).join(' + '):'')+(x.inst?' · '+inN(x.inst):''))}">
    <b>${esc(x.cl)}</b>${x.c.hd}–${x.c.hf}${x.c.sem!=='AB'?' · '+x.c.sem:''}<br><i>${esc(profsOf(x).map(pin).join('+')||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`}).join('')+'</div>'}
  return g+'</div>'}
 function crModal(cl,id){const k=KL(cl),c=k.cren.find(x=>x.id===id);if(!c)return;const pl=placed(c);

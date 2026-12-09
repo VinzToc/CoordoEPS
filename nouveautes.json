@@ -1,9 +1,17 @@
 [
   {
-    "v": "1.13.1",
+    "v": "1.13.2",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.13.1",
+    "date": "2026-12-09",
+    "items": [
+      "Grille d'un enseignant : une section ou un projet partagé prend la couleur pâle de l'enseignant affiché (et non plus celle du responsable).",
+      "Couleur pâle plus marquée, pour bien distinguer AS, sections et projets même avec une couleur d'enseignant foncée."
     ]
   },
   {
