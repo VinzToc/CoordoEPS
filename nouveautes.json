@@ -1,5 +1,13 @@
 [
   {
+    "v": "1.5.1",
+    "date": "2026-12-09",
+    "items": [
+      "Création des créneaux : la fréquence se choisit entre « toutes les semaines » et « 1 semaine sur 2 », sans imposer A ou B. La semaine est fixée au placement sur la grille : déposé à gauche de la colonne du jour = semaine A, à droite = semaine B.",
+      "Un créneau 1 semaine sur 2 remis dans le bac redevient « à placer » sans semaine. S'il est placé directement par jour et heure, il est mis en semaine A : glissez-le à droite pour la semaine B."
+    ]
+  },
+  {
     "v": "1.5.0",
     "date": "2026-12-09",
     "titre": "Une seule tuile pour créer les créneaux",
