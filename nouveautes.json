@@ -1,5 +1,13 @@
 [
   {
+    "v": "1.13.1",
+    "date": "2026-12-09",
+    "items": [
+      "Grille d'un enseignant : une section ou un projet partagé prend la couleur pâle de l'enseignant affiché (et non plus celle du responsable).",
+      "Couleur pâle plus marquée, pour bien distinguer AS, sections et projets même avec une couleur d'enseignant foncée."
+    ]
+  },
+  {
     "v": "1.13.0",
     "date": "2026-12-09",
     "items": [
