@@ -314,6 +314,8 @@ function caH(cl){const o={};for(const c of KL(cl).cycles){if(!c.du||!c.au)contin
 function controles(cl){const K=KL(cl),o=O(),w=[];if(!K.cren.length){w.push('aucun créneau');return w}
  const np=K.cren.filter(c=>!placed(c)).length;if(np)w.push(`${np} créneau(x) à placer sur la grille`);
  if(!K.prof&&K.cren.some(c=>!c.prof))w.push('enseignant non désigné');
+ /* AS, sections sportives, groupes projets : pas de cycles attendus, donc pas de contrôle de cycles */
+ if(isPale(cl))return w;
  const cy=K.cycles;cy.filter(c=>!c.du||!c.au).forEach(c=>w.push(`« ${c.nom} » sans dates`));cy.filter(c=>c.du&&!c.ca).forEach(c=>w.push(`« ${c.nom} » sans CA`));
  const all=slots(cl,o.debut,o.fin,null).out,cov=x=>cy.filter(c=>c.du&&c.au&&c.du<=x.date&&x.date<=c.au&&(c.cren||[]).includes(x.c.id)).length;
  let nc=0,dbl=0;for(const x of all){const n=cov(x);if(!n)nc++;else if(n>1)dbl++}
@@ -553,7 +555,7 @@ function renderProg(){const cls=allCls(),oc=selCl();
   <td><button class="btn s k" data-o="cy-rm" data-id="${c.id}">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="help">Aucun cycle : ajoutez-en ou répartissez l\'année.</td></tr>'}</tbody></table></div>
  <div class="rw"><button class="btn s y" data-o="cy-add">＋ Cycle</button><span class="help">ou répartir l'année en</span><input type="number" id="nrep" min="1" max="12" value="${Math.max(3,cy.length)}" style="width:70px" aria-label="Nombre de cycles"><button class="btn s r" data-o="rep">cycles de même durée</button><span class="sp"></span><button class="btn s r" data-o="dates" title="Mêmes périodes de cycles, chaque classe garde ses activités">📅 Mêmes dates pour d'autres classes / groupes…</button><button class="btn s r" data-o="copy" title="Cycles complets : activités, CA, dates, installations, évaluations">📋 Copier toute la programmation…</button></div>
  <div class="chips">${Object.keys(CAS).map(k=>`<span style="${ch[k]?'':'opacity:.45'}">${caTag(k)} ${ch[k]?fh(ch[k]):'non programmé'}</span>`).join('')}${ch['']?`<span>sans CA : ${fh(ch[''])}</span>`:''}</div>
- ${(w=>w.length?`<p class="wa">⚠ ${esc(w.join(' · '))}</p>`:'<p class="ok">✓ Programmation complète pour cette classe.</p>')(controles(oc))}</div>`;
+ ${(w=>w.length?`<p class="wa">⚠ ${esc(w.join(' · '))}</p>`:(isPale(oc)?'<p class="ok">✓ '+esc(KL(oc).niveau)+' : pas de cycles attendus (vous pouvez en créer si besoin).</p>':'<p class="ok">✓ Programmation complète pour cette classe.</p>'))(controles(oc))}</div>`;
  const nivs=[...new Set(cls.map(c=>KL(c).niveau))];
  h+=`<div class="card pr"><h3>Planning annuel de l'équipe ${esc(annee())}</h3><div class="rw np"><select data-k="pc" aria-label="Couleurs"><option value="ca">Couleurs : champs d'apprentissage</option><option value="inst" ${U.pc==='inst'?'selected':''}>Couleurs : installations</option><option value="prof" ${U.pc==='prof'?'selected':''}>Couleurs : enseignants</option></select>
  <select data-k="pn" aria-label="Niveau"><option value="">Tous les niveaux</option>${nivs.map(n=>`<option ${U.pn===n?'selected':''}>${esc(n)}</option>`).join('')}</select><span class="sp"></span><button class="btn s r" data-o="print" data-p="plan">🖨 Imprimer</button></div>${gantt()}</div>`;
