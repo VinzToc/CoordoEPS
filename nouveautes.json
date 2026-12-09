@@ -1,5 +1,12 @@
 [
   {
+    "v": "1.3.1",
+    "date": "2026-12-09",
+    "items": [
+      "Après une modification (enseignant, niveau, créneau, cycle…), l'écran reste là où vous étiez : la liste des classes et groupes, les tableaux, le planning et la grille ne remontent plus en haut, et le champ modifié garde le focus."
+    ]
+  },
+  {
     "v": "1.3.0",
     "date": "2026-12-09",
     "titre": "Classes et groupes d'enseignement",
