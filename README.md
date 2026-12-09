@@ -1,4 +1,4 @@
-# CoordoEPS (v1.5.0)
+# CoordoEPS (v1.6.0)
 Application du **coordonnateur EPS**, intégrée à MesAppsEPS Prof (identifiant d'application : `coordoeps`).
 Elle organise l'année de toute l'équipe, puis la transmet à chaque enseignant, qui l'importe dans **SuiviProf EPS**.
 
@@ -26,3 +26,9 @@ Les identifiants des créneaux et des cycles sont stables : un nouvel import dan
 
 Dépôt : `VinzToc/CoordoEPS`, publié sur https://vinztoc.github.io/CoordoEPS/ (GitHub Pages).
 Ajouter la ligne de `apps.json-ligne.txt` dans `apps.json` du portail et `icons/icon-192-CoordoEPS.png` dans `icons/` du portail.
+
+## Sauvegarde
+- **Automatique** (Chrome / Edge sur ordinateur, File System Access API), même mécanisme que SuiviProf EPS : par défaut le dossier choisi dans MesAppsEPS Prof (base IndexedDB `MesAppsEPS_cfg`, clé `dossier`) ; dossier propre à CoordoEPS sous la clé `coordoeps_dossier` (`null` = désactivée). Écriture 1,5 s après chaque modification, toutes les minutes et à la fermeture : `CoordoEPS_programmation_auto.json` + `CoordoEPS_programmation_AAAA-MM-JJ.json` (7 jours).
+- Contenu : sauvegarde complète au format `CoordoEPS` (`sauvegarde:true`, toutes les classes et groupes, créneaux non placés compris), restaurable par « Restaurer un fichier CoordoEPS ».
+- Bouton orange « 💾 Sauvegarder » (fichier .json + écriture immédiate / réautorisation du dossier), bandeau sous l'en-tête quand le dossier est à choisir ou à réautoriser, proposition de restauration quand le navigateur est vide, alerte `beforeunload` si modifications non sauvegardées.
+

@@ -22,6 +22,11 @@ header img.lg{width:64px;height:64px;border-radius:22%;box-shadow:0 0 0 2px rgba
 header img.lg:hover{transform:rotate(-5deg) scale(1.05)}
 header h1{margin:0;font-style:italic;font-weight:900;line-height:1.05;font-size:1.9rem;color:#fff;text-shadow:0 2px 0 #02180f,0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
 header h1 .tm{background:linear-gradient(180deg,#fff59a,#ffd60a 55%,#f0b400);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #02180f)}
+.vr{font-size:.72rem;font-weight:700;font-style:normal;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(226,255,236,.85);vertical-align:middle;letter-spacing:0;text-shadow:none;-webkit-text-fill-color:currentColor}
+.btn.o{background:linear-gradient(135deg,#ff9a1f,#e8590c);box-shadow:0 4px 14px #e8590c55}
+#bBak.warn{box-shadow:0 0 0 2px #ffb020,0 0 14px #ffb02099;animation:bakp 2s infinite}@keyframes bakp{50%{box-shadow:0 0 0 2px #ffb02055}}
+.aubar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 14px 0;padding:8px 12px;border-radius:12px;border:1px solid #ffb02088;background:rgba(255,176,32,.12);font-size:.86rem}
+.aubar.ok{border-color:rgba(127,240,154,.4);background:rgba(127,240,154,.08)}
 header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(226,255,236,.65)}
 .sp{flex:1}
 main{padding:0 14px 100px}
@@ -140,11 +145,13 @@ textarea{width:100%;resize:vertical}
 </head>
 <body>
 <header>
- <img src="icons/logo-CoordoEPS.png" alt="" class="lg"><div class="ttl"><h1>Coordo<span class="tm">EPS</span></h1><p>Programmation annuelle de l'équipe · MesAppsEPS Prof</p></div>
+ <img src="icons/logo-CoordoEPS.png" alt="" class="lg"><div class="ttl"><h1>Coordo<span class="tm">EPS</span> <span class="vr" id="appVer"></span></h1><p>Programmation annuelle de l'équipe · MesAppsEPS Prof</p></div>
  <span class="sp"></span>
  <span class="msg" id="st"></span>
+ <button class="btn o" id="bBak" data-g="bak" title="Sauvegarder : fichier .json sur cet appareil (+ écriture immédiate dans le dossier de sauvegarde automatique)">💾 <span class="hide-s">Sauvegarder</span></button>
  <button class="btn r" data-g="share" title="Partager la programmation avec l'équipe">📤 <span class="hide-s">Partager</span></button>
 </header>
+<div class="aubar np" id="aubar" hidden></div>
 <main><section id="view"></section></main>
 <nav class="bnav" id="bnav" aria-label="Menu de l'application">
  <button data-nav="cal"><b>📅</b>Année</button>
@@ -199,7 +206,7 @@ const PAL=['#4fb3ff','#ff9f43','#d68bff','#ff6b8b','#5fe0e0','#ffd60a','#a0e85f'
 let S={v:1,etab:'',auteur:'',org:null,profs:[],inst:[],classes:{}},U={view:'cal',cl:'',ef:'all',ew:'',pc:'ca',pn:''},E=[],FER=null,WK=null,OM='';
 try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.classes)S=j}catch(e){}
 try{Object.assign(U,JSON.parse(localStorage.getItem(LS+'_ui'))||{})}catch(e){}
-function save(){FER=WK=null;S.maj=new Date().toISOString();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}saveU()}
+function save(){FER=WK=null;S.maj=new Date().toISOString();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}saveU();if(typeof autoPlan==='function')autoPlan()}
 function saveU(){try{localStorage.setItem(LS+'_ui',JSON.stringify(U))}catch(e){}}
 const KL=cl=>S.classes[cl]||(S.classes[cl]={type:'classe',niveau:guessNiv(cl),prof:'',eval:'T',cren:[],cycles:[]});
 const isGrp=cl=>(S.classes[cl]||{}).type==='groupe';
@@ -571,9 +578,11 @@ function renderShare(){const cls=allCls(),nb=cls.filter(c=>KL(c).cycles.length).
  <div class="bar"><button class="btn r s" data-nav="edt">🗓️ Grille à imprimer</button><button class="btn r s" data-nav="prog">📚 Planning et évaluations à imprimer</button></div></div>`;
  h+=`<div class="card"><h3>4 · MesAppsEPS Prof</h3><p class="help">À la rentrée seulement, une fois la liste Pronote chargée : ajoute à chaque élève (feuille « ${APP} » du classeur MesAppsEPS Prof) les cycles programmés pour sa classe : dates, APSA, CA, enseignant, installation. ${E.length} élève(s) dans la base locale.</p>
  <div class="bar"><button class="btn" data-g="sync">💾 Enregistrer dans MesAppsEPS Prof</button><button class="btn r" data-g="xmae">⬇ Feuille CoordoEPS (.xlsx)</button></div><p class="msg" id="sm"></p></div>`;
- h+=`<div class="card"><h3>5 · Sauvegarde</h3><p class="help">Le travail est conservé sur cet appareil. Le fichier de l'équipe sert aussi de sauvegarde : le restaurer sur un autre appareil ou le confier au prochain coordonnateur.</p>
- <div class="bar"><button class="btn r" data-g="dl">⬇ Sauvegarder</button><button class="btn r" data-g="rest">⬆ Restaurer un fichier CoordoEPS</button></div><div class="bar"><button class="btn r s" data-g="demo">🧪 Exemple</button><button class="btn k s" data-g="reset">Tout effacer</button></div></div></div>`;
- $('#view').innerHTML=h}
+ h+=`<div class="card full"><h3>5 · Sauvegarde</h3><p class="help">La programmation est conservée dans ce navigateur. Pour ne rien perdre (nettoyage du navigateur, autre ordinateur), elle est aussi enregistrée automatiquement dans le dossier de sauvegarde de MesAppsEPS Prof.</p>
+ <p id="aust" class="help" style="color:var(--tx)"></p><div class="bar" id="aubt"></div>
+ <div class="bar"><button class="btn o" data-g="bak">💾 Sauvegarder (.json)</button><button class="btn r" data-g="rest">⬆ Restaurer un fichier CoordoEPS</button><button class="btn r" data-g="aurest" ${ASV.dir&&ASV.ok?'':'hidden'}>⬆ Restaurer depuis le dossier</button></div>
+ <div class="bar"><button class="btn r s" data-g="demo">🧪 Exemple</button><button class="btn k s" data-g="reset">Tout effacer</button></div></div></div>`;
+ $('#view').innerHTML=h;autoEtat()}
 
 /* Synthèse .xlsx (écriture autonome : zip non compressé) */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -709,19 +718,77 @@ document.addEventListener('click',async e=>{const n=e.target.closest('[data-nav]
  const g=e.target.closest('[data-g]');if(!g)return;const k=g.dataset.g;
  if(k==='share'){U.view='share';render();scrollTo(0,0)}
  else if(k==='demo')demo();
+ else if(k==='bak')sauvegarderTout();else if(k==='auon')autoChoisir();else if(k==='aupo')autoPortail();else if(k==='aure')autoReprendre();else if(k==='auoff')autoStop();else if(k==='aurest')autoRestaurer();
  else if(k==='dl')dlPack('');else if(k==='dlp')dlPack(g.dataset.id);
  else if(k==='xlsx'){try{dlBlob(synthese(),`CoordoEPS_synthese_${slug(S.etab)||'equipe'}_${annee()}.xlsx`);msg('⬇ Tableau de synthèse lancé')}catch(x){msg('❌ '+x.message,1)}}
  else if(k==='sync')sync();else if(k==='xmae')exportMAE();else if(k==='rest')$('#fJson').click();
- else if(k==='reset'){if(!g.dataset.ok){g.dataset.ok=1;g.textContent='Confirmer : tout effacer ?';return}S={v:1,etab:'',auteur:'',org:null,profs:[],inst:[],classes:{}};OM='Programmation effacée';save();render()}});
-$('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.format!==FMT||!j.classes)throw new Error('ce n\'est pas un fichier CoordoEPS');
- if(j.pour&&!confirm(`Ce fichier ne contient que les classes de ${(j.profs||[]).find(p=>p.id===j.pour)?.nom||'un enseignant'}. Le restaurer quand même ?`))return;
- const cl={};for(const[k,v]of Object.entries(j.classes)){const{effectif,...r}=v;cl[k]=r}
- S={v:1,etab:j.etab||'',auteur:j.auteur||'',org:j.org||null,profs:j.profs||[],inst:j.inst||[],classes:cl};OM=`✅ Programmation restaurée : ${Object.keys(cl).length} classe(s)`;save();render()}catch(x){msg('❌ '+x.message,1)}};
+ else if(k==='reset'){if(!g.dataset.ok){g.dataset.ok=1;g.textContent='Confirmer : tout effacer ?';return}S={v:1,etab:'',auteur:'',org:null,profs:[],inst:[],classes:{}};OM='Programmation effacée (les fichiers du dossier de sauvegarde sont conservés)';save();render()}});
+function restorePack(j,src){if(!j||j.format!==FMT||!j.classes)throw new Error('ce n\'est pas un fichier CoordoEPS');
+ if(j.pour&&!confirm(`Ce fichier ne contient que les classes de ${(j.profs||[]).find(p=>p.id===j.pour)?.nom||'un enseignant'}. Le restaurer quand même ?`))return false;
+ const cl={};for(const[k,v]of Object.entries(j.classes)){const{effectif,...r}=v;cl[k]=r;(r.cren||[]).forEach(semFix)}
+ S={v:1,etab:j.etab||'',auteur:j.auteur||'',org:j.org||null,profs:j.profs||[],inst:j.inst||[],classes:cl};OM=`✅ Programmation restaurée${src?' '+src:''} : ${Object.keys(cl).length} classe(s) / groupe(s)`;save();marquer();render();return true}
+$('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{restorePack(JSON.parse(await f.text()))}catch(x){msg('❌ '+x.message,1)}};
+
+/* ───── Sauvegarde automatique dans un dossier de l'ordinateur (Chrome / Edge), même mécanisme que SuiviProf EPS.
+   Par défaut : le dossier choisi dans MesAppsEPS Prof (sauvegarde automatique du portail, même adresse → même base « MesAppsEPS_cfg », clé « dossier »).
+   Dossier propre à CoordoEPS : clé « coordoeps_dossier » (null = désactivée).
+   Fichiers : CoordoEPS_programmation_auto.json (toujours le plus récent) + CoordoEPS_programmation_AAAA-MM-JJ.json (7 derniers jours).
+   Contenu : sauvegarde complète (toutes les classes et groupes, créneaux non placés compris), restaurable avec « Restaurer ». ───── */
+const ASV={dispo:!!window.showDirectoryPicker,dir:null,ok:false,src:'',dernier:0,fp:'',t:0};
+const BAK_LS='CoordoEPS_derniere_sauvegarde',FP_LS='CoordoEPS_empreinte_sauvegardee',AFN='CoordoEPS_programmation';
+const cfgDB=(m,f)=>new Promise((ok,ko)=>{const r=indexedDB.open('MesAppsEPS_cfg',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>ko(r.error);r.onsuccess=()=>{const t=r.result.transaction('k',m),st=t.objectStore('k'),q=f(st);t.oncomplete=()=>{ok(q&&q.result);r.result.close()};t.onerror=()=>ko(t.error)}});
+const backup=()=>({format:FMT,v:1,app:VER,sauvegarde:true,genere:new Date().toISOString(),etab:S.etab,auteur:S.auteur,annee:annee(),org:O(),profs:S.profs,inst:S.inst,classes:S.classes});
+const hasData=()=>Object.keys(S.classes||{}).length>0||S.profs.length>0||S.inst.length>0;
+function autoFp(){const t=JSON.stringify([S.etab,S.auteur,S.org,S.profs,S.inst,S.classes]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h}
+const dirty=()=>hasData()&&autoFp()!==(localStorage.getItem(FP_LS)||'');
+function marquer(){try{localStorage.setItem(FP_LS,autoFp());localStorage.setItem(BAK_LS,Date.now())}catch(e){}bakBadge()}
+function bakBadge(){const b=$('#bBak');if(!b)return;const t=+localStorage.getItem(BAK_LS)||0,age=t?(Date.now()-t)/864e5:null,auto=ASV.dir&&ASV.ok;
+ b.classList.toggle('warn',hasData()&&!auto&&(dirty()&&(age===null||age>=1)));b.title=(auto?'Sauvegarde automatique active. ':'')+(t?'Dernière sauvegarde : '+new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'Aucune sauvegarde pour le moment')+' · Cliquer : fichier .json sur cet appareil'+(ASV.dir?' + dossier de sauvegarde':'')}
+async function autoEcrire(force){const d=ASV.dir;if(!d||!ASV.ok||!hasData())return false;const fp=autoFp();if(!force&&fp===ASV.fp)return false;
+ const txt=JSON.stringify(backup()),jour=today();
+ for(const nom of[AFN+'_auto.json',AFN+'_'+jour+'.json']){const fh=await d.getFileHandle(nom,{create:true}),w=await fh.createWritable();await w.write(txt);await w.close()}
+ try{const v=[];for await(const[n]of d.entries())if(new RegExp('^'+AFN+'_\\d{4}-\\d\\d-\\d\\d\\.json$').test(n))v.push(n);v.sort().slice(0,-7).forEach(n=>d.removeEntry(n).catch(()=>{}))}catch(e){}
+ ASV.fp=fp;ASV.dernier=Date.now();marquer();return true}
+async function autoTick(force){if(!ASV.dir||!ASV.ok)return;try{if(await autoEcrire(force))autoEtat()}catch(e){ASV.ok=false;autoEtat()}}
+function autoPlan(){autoEtat();if(!ASV.dir||!ASV.ok)return;clearTimeout(ASV.t);ASV.t=setTimeout(()=>autoTick(),1500)}
+async function autoInit(){if(!ASV.dispo){autoEtat();return}try{let d=await cfgDB('readonly',st=>st.get('coordoeps_dossier')),src='perso';if(d===null)src='off';else if(!d){d=await cfgDB('readonly',st=>st.get('dossier'));src='portail'}ASV.src=src;
+  if(d){ASV.dir=d;ASV.ok=(await d.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}
+ autoEtat();if(ASV.ok){await autoRetrouver();autoTick()}
+ setInterval(autoTick,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoTick()});addEventListener('pagehide',()=>autoTick())}
+async function autoChoisir(){try{const d=await window.showDirectoryPicker({id:'mesappseps',mode:'readwrite'});await cfgDB('readwrite',st=>st.put(d,'coordoeps_dossier'));ASV.dir=d;ASV.src='perso';ASV.ok=true;await autoRetrouver();await autoEcrire(true);autoEtat()}catch(e){if(e.name!=='AbortError'){const m=$('#aust');if(m)m.textContent='❌ '+e.message}}}
+async function autoPortail(){try{await cfgDB('readwrite',st=>st.delete('coordoeps_dossier'))}catch(e){}ASV.dir=null;ASV.ok=false;await autoInit();if(ASV.dir&&!ASV.ok)await autoReprendre();autoEtat()}
+async function autoReprendre(){try{ASV.ok=(await ASV.dir.requestPermission({mode:'readwrite'}))==='granted';if(ASV.ok){await autoRetrouver();await autoEcrire(true)}}catch(e){ASV.ok=false}autoEtat()}
+async function autoStop(){try{await cfgDB('readwrite',st=>st.put(null,'coordoeps_dossier'))}catch(e){}ASV.dir=null;ASV.ok=false;ASV.src='off';autoEtat()}
+async function autoLire(){const f=await(await ASV.dir.getFileHandle(AFN+'_auto.json')).getFile();return JSON.parse(await f.text())}
+/* Navigateur vide (nouvel ordinateur, données effacées) : proposer la dernière sauvegarde du dossier */
+async function autoRetrouver(){if(hasData()||!ASV.dir||!ASV.ok)return;let j;try{j=await autoLire()}catch(e){return}if(!j||j.format!==FMT||!j.classes)return;
+ modal(`<h3>💾 Sauvegarde trouvée</h3><p>Le dossier « ${esc(ASV.dir.name)} » contient une programmation CoordoEPS ${esc(j.etab||'')} ${esc(j.annee||'')} enregistrée le ${esc(new Date(j.genere).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))} (${Object.keys(j.classes).length} classe(s) / groupe(s)).</p>
+ <div class="bar"><button class="btn" id="ok">⬆ La restaurer</button><span class="sp"></span><button class="btn r" data-m="close">Commencer une nouvelle programmation</button></div>`,m=>{m.querySelector('#ok').onclick=()=>{close();restorePack(j,'depuis le dossier')}})}
+async function autoRestaurer(){try{const j=await autoLire();if(hasData()&&!confirm(`Remplacer la programmation actuelle par celle du dossier (${new Date(j.genere).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}) ?`))return;restorePack(j,'depuis le dossier')}catch(e){msg('❌ Aucune sauvegarde CoordoEPS lisible dans ce dossier',1)}}
+async function sauvegarderTout(){if(!hasData()){msg('Rien à sauvegarder pour le moment',1);return}
+ dlBlob(new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'}),`CoordoEPS_sauvegarde_${slug(S.etab)||'programmation'}_${today()}.json`);marquer();
+ if(ASV.dir&&!ASV.ok)await autoReprendre();else await autoTick(true);msg('✅ Programmation sauvegardée'+(ASV.dir&&ASV.ok?' (fichier .json + dossier « '+ASV.dir.name+' »)':' (fichier .json)'))}
+function autoEtat(){bakBadge();const p=$('#aust'),b=$('#aubt'),bar=$('#aubar'),nm=ASV.dir?esc(ASV.dir.name):'',ori=ASV.src==='portail'?' (dossier choisi dans MesAppsEPS Prof)':'';
+ const rb=document.querySelector('[data-g=aurest]');if(rb)rb.hidden=!(ASV.dir&&ASV.ok);
+ let t,bt;
+ if(!ASV.dispo){t='📱 Sauvegarde automatique <b>indisponible</b> sur ce navigateur (tablette, téléphone, Firefox, Safari) : utilisez le bouton orange « 💾 Sauvegarder ».';bt=''}
+ else if(!ASV.dir){t='Sauvegarde automatique <b>inactive</b>. '+(ASV.src==='off'?'':'Aucun dossier n\'est choisi dans MesAppsEPS Prof (Sauvegarde automatique du portail). ')+'Choisissez un dossier de votre ordinateur (ou de votre ENT synchronisé) : la programmation y sera enregistrée dès qu\'elle change, avec les 7 derniers jours conservés.';
+  bt='<button class="btn s" data-g="auon">📁 Choisir un dossier</button>'+(ASV.src==='off'?'<button class="btn s r" data-g="aupo">Reprendre le dossier de MesAppsEPS</button>':'')}
+ else if(!ASV.ok){t='Sauvegarde automatique <b>en pause</b> : le navigateur demande d\'autoriser le dossier « '+nm+' »'+ori+'. Le bouton orange « 💾 Sauvegarder » le réautorise aussi.';
+  bt='<button class="btn s" data-g="aure">Autoriser et reprendre</button><button class="btn s r" data-g="auon">Choisir un autre dossier</button><button class="btn s r" data-g="auoff">Désactiver</button>'}
+ else{t='✅ Sauvegarde automatique <b>active</b> dans « '+nm+' »'+ori+(ASV.dernier?' · dernière écriture à '+new Date(ASV.dernier).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')+'. Fichiers : '+AFN+'_auto.json et une copie par jour (7 jours).';
+  bt=(ASV.src==='portail'?'':'<button class="btn s r" data-g="aupo">Utiliser le dossier de MesAppsEPS</button>')+'<button class="btn s r" data-g="auon">Choisir un autre dossier</button><button class="btn s r" data-g="auoff">Désactiver</button>'}
+ if(p)p.innerHTML=t;if(b)b.innerHTML=bt;
+ /* bandeau sous l'en-tête : seulement quand une action est utile */
+ if(bar){const need=ASV.dispo&&(!ASV.dir&&ASV.src!=='off'||ASV.dir&&!ASV.ok)&&hasData();bar.hidden=!need;bar.className='aubar np';if(need)bar.innerHTML='<span style="flex:1">💾 '+t+'</span>'+bt}}
+addEventListener('beforeunload',e=>{if(dirty()&&!(ASV.dir&&ASV.ok)){e.preventDefault();e.returnValue=''}});
 
 $('#apsaL').innerHTML=Object.keys(APSA).map(a=>`<option value="${esc(a)}">`).join('');
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 Object.values(S.classes).forEach(K=>(K.cren||[]).forEach(semFix));
-render();
+{const v=$('#appVer');if(v)v.textContent='v'+VER}
+render();bakBadge();autoInit();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 (async()=>{try{E=await EPS.all()}catch(x){E=[]}render()})();
 }
 </script>
