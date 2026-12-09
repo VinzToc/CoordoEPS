@@ -1,9 +1,16 @@
 [
   {
-    "v": "1.10.1",
+    "v": "1.10.2",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.10.1",
+    "date": "2026-12-09",
+    "items": [
+      "Grille de la semaine : les créneaux d'AS, de section sportive et de groupe projet prennent une couleur pâle de l'enseignant, avec un bord en pointillés, pour les distinguer des heures de classe (aussi dans le bac et sur le planning coloré par enseignant)."
     ]
   },
   {
