@@ -1,9 +1,23 @@
 [
   {
-    "v": "1.13.3",
+    "v": "1.13.5",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.13.4",
+    "date": "2026-12-09",
+    "items": [
+      "Services de l'équipe : l'AS, les sections sportives et les groupes projets sont listés ensemble dans la colonne « AS, sections, projets » ; « Classes et groupes » ne contient plus que les classes et les groupes d'enseignement. Même découpage dans le tableau de synthèse .xlsx."
+    ]
+  },
+  {
+    "v": "1.13.3",
+    "date": "2026-12-09",
+    "items": [
+      "Services de l'équipe : la colonne « Classes » devient « Classes et groupes » et ne contient plus les groupes d'AS, listés dans une nouvelle colonne « AS ». Même découpage dans le tableau de synthèse .xlsx."
     ]
   },
   {
