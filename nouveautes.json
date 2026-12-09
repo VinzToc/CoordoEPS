@@ -1,9 +1,17 @@
 [
   {
-    "v": "1.13.7",
+    "v": "1.14.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.14.0",
+    "date": "2026-12-09",
+    "items": [
+      "Champs d'apprentissage : nouveau choix « MCA » (multi-champs d'apprentissage) pour un cycle associant plusieurs CA, proposé automatiquement pour l'APSA « Multi-activités ».",
+      "MCA a sa couleur sur le planning annuel, sa colonne dans les contrôles (heures par CA) et dans le tableau de synthèse, et il est transmis à SuiviProf EPS."
     ]
   },
   {
