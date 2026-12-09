@@ -1,9 +1,16 @@
 [
   {
-    "v": "1.13.5",
+    "v": "1.13.6",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.13.5",
+    "date": "2026-12-09",
+    "items": [
+      "Contrôles de la programmation : les groupes d'AS, de section sportive et de projet n'ont pas de cycles attendus ; ils ne sont plus signalés pour des « séances hors cycle » ou des cycles incomplets. Restent signalés : aucun créneau, créneaux à placer, enseignant non désigné."
     ]
   },
   {
