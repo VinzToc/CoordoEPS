@@ -290,14 +290,13 @@ const teaches=(pid,cl)=>KL(cl).prof===pid||coP(cl).includes(pid)||KL(cl).cren.so
 /* les créneaux d'AS relèvent du forfait AS : ils ne s'ajoutent pas aux heures d'EPS */
 /* Service hebdomadaire : EPS (classes, groupes d'enseignement), section sportive, projets ; l'AS est comptée par le forfait (ses créneaux ne s'ajoutent pas).
    s.h = EPS + section + projets (heures comptées dans l'ORS avec le forfait AS) */
-function service(pid){const r={eps:0,sec:0,prj:0,h:0,cls:new Set()};for(const x of CRa())if(profsOf(x).includes(pid)){const n=KL(x.cl).niveau,v=dur(x.c)*wgt(x.c);r.cls.add(x.cl);
-  if(n==='AS')continue;
+function service(pid){const r={eps:0,sec:0,prj:0,h:0,cls:new Set(),as:new Set()};for(const x of CRa())if(profsOf(x).includes(pid)){const n=KL(x.cl).niveau,v=dur(x.c)*wgt(x.c);if(n==='AS'){r.as.add(x.cl);continue}r.cls.add(x.cl);
   /* section / projet partagé : les heures d'un même horaire sont réparties entre tous les enseignants présents à cet horaire
      (co-responsables, ou créneaux simultanés attribués à des enseignants différents) : 4 h à deux = 2 h chacun */
   let P=new Set(profsOf(x));if(n==='Section sportive'||n==='Groupe projet')for(const y of CRa())if(y.cl===x.cl&&y.c!==x.c&&ovl(x.c,y.c))profsOf(y).forEach(q=>P.add(q));
   const sh=v/Math.max(1,P.size);
   if(n==='Section sportive')r.sec+=sh;else if(n==='Groupe projet')r.prj+=sh;else r.eps+=v}
- r.h=r.eps+r.sec+r.prj;r.cls=[...r.cls];return r}
+ r.h=r.eps+r.sec+r.prj;r.cls=[...r.cls];r.as=[...r.as];return r}
 /* Conflits hebdomadaires : un enseignant sur deux créneaux en même temps, une installation au-delà de sa capacité */
 function conflits(){const L=CR(),P=[],I=[],ids=new Set(),seen=new Set();
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!ovl(a.c,b.c))continue;
@@ -418,9 +417,9 @@ function renderEquipe(){let h=head('👥 Équipe et installations',"Les enseigna
  <td><button class="btn s k" data-o="in-rm" data-id="${i.id}">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="help">Aucune installation : gymnase, salle de danse, piste, piscine, mur d\'escalade…</p>'}
  <div class="rw"><button class="btn s y" data-o="in-add">＋ Installation</button></div></div>`;
  const rows=S.profs.map(p=>{const s=service(p.id),tot=s.h+(+p.as||0),d=tot-(+p.ors||0);
-  return `<tr><td><span class="dot" style="background:${p.couleur}"></span><b>${esc(pn(p.id))}</b></td><td>${esc(s.cls.join(', '))||'<span class="help">aucune</span>'}</td><td class="n">${fh(s.eps)}</td><td class="n">${s.sec?fh(s.sec):'<span class="help">–</span>'}</td><td class="n">${s.prj?fh(s.prj):'<span class="help">–</span>'}</td><td class="n">${fh(+p.as||0)}</td><td class="n"><b>${fh(tot)}</b></td><td class="n">${fh(+p.ors||0)}</td>
+  return `<tr><td><span class="dot" style="background:${p.couleur}"></span><b>${esc(pn(p.id))}</b></td><td>${esc(s.cls.join(', '))||'<span class="help">aucune</span>'}</td><td>${esc(s.as.join(', '))||'<span class="help">–</span>'}</td><td class="n">${fh(s.eps)}</td><td class="n">${s.sec?fh(s.sec):'<span class="help">–</span>'}</td><td class="n">${s.prj?fh(s.prj):'<span class="help">–</span>'}</td><td class="n">${fh(+p.as||0)}</td><td class="n"><b>${fh(tot)}</b></td><td class="n">${fh(+p.ors||0)}</td>
   <td class="n ${d>0?'wa':d<0?'ko':'ok'}">${d>0?'+'+fh(d)+' (HSA)':d<0?fh(d)+' à attribuer':'✓ complet'}</td></tr>`}).join('');
- h+=`<div class="card full pr"><h3>Services de l'équipe</h3>${S.profs.length?`<div class="tw"><table class="t"><thead><tr><th>Enseignant</th><th>Classes</th><th class="n">EPS / sem.</th><th class="n">Section sportive</th><th class="n">Projets</th><th class="n">AS (forfait)</th><th class="n">Total</th><th class="n">ORS</th><th class="n">Écart</th></tr></thead><tbody>${rows}</tbody></table></div>
+ h+=`<div class="card full pr"><h3>Services de l'équipe</h3>${S.profs.length?`<div class="tw"><table class="t"><thead><tr><th>Enseignant</th><th>Classes et groupes</th><th>AS</th><th class="n">EPS / sem.</th><th class="n">Section sportive</th><th class="n">Projets</th><th class="n">AS (forfait)</th><th class="n">Total</th><th class="n">ORS</th><th class="n">Écart</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="help">Heures hebdomadaires moyennes calculées à partir des créneaux (un créneau en semaine A ou B compte pour moitié). EPS = classes et groupes d'enseignement ; les heures de section sportive et de projets ont leurs colonnes et comptent dans le total comparé à l'ORS (partagées entre co-responsables : 2 h à deux enseignants = 1 h chacun) ; les créneaux du niveau « AS » ne s'ajoutent pas : l'AS est comptée par le forfait. Les créneaux se règlent dans Emplois du temps.</p>`:'<p class="help">Ajoutez d\'abord les enseignants.</p>'}</div></div>`;
  $('#view').innerHTML=h}
 
@@ -665,7 +664,7 @@ function xlsx(sheets){const xe=v=>String(v).replace(/[\u0000-\u0008\u000B\u000C\
 const r2=x=>Math.round(x*100)/100;
 function synthese(){const o=O(),cls=allCls(),Kc=Object.keys(CAS);
  const cal=[['Type','Nom','Du','Au','Classes'],...o.vac.map(v=>['Vacances',v.nom,v.du,v.au,'']),...[...ferMap()].filter(([d])=>d>=o.debut&&d<=o.fin).map(([d,n])=>['Férié',n,d,d,'']),...o.inter.map(x=>['Période interruptive',x.nom,x.du,x.au,x.classes.join(', ')||'toutes']),...o.per.T.map(p=>['Trimestre',p.nom,p.du,p.au,'']),...o.per.S.map(p=>['Semestre',p.nom,p.du,p.au,''])];
- const eq=[['Enseignant','Statut','Classes et groupes','EPS h/sem.','Section sportive (h)','Projets (h)','AS forfait (h)','Total','ORS','Écart'],...S.profs.map(p=>{const s=service(p.id),t=s.h+(+p.as||0);return[pn(p.id),STAT[p.statut]?.[0]||'',s.cls.join(', '),r2(s.eps),r2(s.sec),r2(s.prj),+p.as||0,r2(t),+p.ors||0,r2(t-(+p.ors||0))]})];
+ const eq=[['Enseignant','Statut','Classes et groupes','AS','EPS h/sem.','Section sportive (h)','Projets (h)','AS forfait (h)','Total','ORS','Écart'],...S.profs.map(p=>{const s=service(p.id),t=s.h+(+p.as||0);return[pn(p.id),STAT[p.statut]?.[0]||'',s.cls.join(', '),s.as.join(', '),r2(s.eps),r2(s.sec),r2(s.prj),+p.as||0,r2(t),+p.ors||0,r2(t-(+p.ors||0))]})];
  const ins=[['Installation','Type','Capacité (classes)','Remarque'],...S.inst.map(i=>[i.nom,i.type,+i.cap||1,i.rem||''])];
  const edt=[['Classe / groupe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CRa().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',placed(x.c)?JL[x.c.jour]:'à placer',x.c.hd||'',x.c.hf||fdur(durM(x.c)),x.c.sem==='AB'?'A et B':x.c.sem,profsOf(x).map(pn).join(' + '),inN(x.inst)])];
  const evs=[['Date','Type','Classe','Niveau','APSA','CA','Enseignant','Horaire','Installation'],...allEvals().filter(x=>!x.per).map(x=>[x.date,x.type,x.cl,KL(x.cl).niveau,x.c.nom,x.c.ca||'',pn(x.prof),x.cr?x.cr.hd+'–'+x.cr.hf:'pas de séance ce jour',inN(x.inst)])];
