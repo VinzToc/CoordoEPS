@@ -1,5 +1,13 @@
 [
   {
+    "v": "1.14.0",
+    "date": "2026-12-09",
+    "items": [
+      "Champs d'apprentissage : nouveau choix « MCA » (multi-champs d'apprentissage) pour un cycle associant plusieurs CA, proposé automatiquement pour l'APSA « Multi-activités ».",
+      "MCA a sa couleur sur le planning annuel, sa colonne dans les contrôles (heures par CA) et dans le tableau de synthèse, et il est transmis à SuiviProf EPS."
+    ]
+  },
+  {
     "v": "1.13.6",
     "date": "2026-12-09",
     "items": [
