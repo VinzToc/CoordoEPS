@@ -153,7 +153,6 @@ textarea{width:100%;resize:vertical}
 </nav>
 <datalist id="apsaL"></datalist>
 <div class="ov" id="ov" hidden><div class="mo" id="mo"></div></div>
-<input type="file" id="fList" accept=".csv,.xlsx" hidden>
 <input type="file" id="fJson" accept=".json" hidden>
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
@@ -200,11 +199,12 @@ try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.classes)S=j}catch(e){}
 try{Object.assign(U,JSON.parse(localStorage.getItem(LS+'_ui'))||{})}catch(e){}
 function save(){FER=WK=null;S.maj=new Date().toISOString();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}saveU()}
 function saveU(){try{localStorage.setItem(LS+'_ui',JSON.stringify(U))}catch(e){}}
-const KL=cl=>S.classes[cl]||(S.classes[cl]={niveau:guessNiv(cl),prof:'',eval:'T',cren:[],cycles:[]});
+const KL=cl=>S.classes[cl]||(S.classes[cl]={type:'classe',niveau:guessNiv(cl),prof:'',eval:'T',cren:[],cycles:[]});
+const isGrp=cl=>(S.classes[cl]||{}).type==='groupe';
+const lab=cl=>(isGrp(cl)?'👥 ':'')+cl;
 const eff=cl=>E.filter(e=>e.classe===cl).length;
-const maeCls=()=>[...new Set(E.map(e=>e.classe).filter(Boolean))].filter(c=>!S.classes[c]).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
 const nivOf=cl=>(S.classes[cl]||{}).niveau||guessNiv(cl);
-const allCls=()=>Object.keys(S.classes).sort((a,b)=>{const x=NIV.indexOf(nivOf(a)),y=NIV.indexOf(nivOf(b));return x-y||a.localeCompare(b,'fr',{numeric:true})});
+const allCls=()=>Object.keys(S.classes).sort((a,b)=>{const x=NIV.indexOf(nivOf(a)),y=NIV.indexOf(nivOf(b));return x-y||(+isGrp(a))-(+isGrp(b))||a.localeCompare(b,'fr',{numeric:true})});
 const selCl=()=>{const L=allCls();if(!L.includes(U.cl))U.cl=L[0]||'';return U.cl};
 
 /* ───── Calendrier : identique à SuiviProf EPS (année, vacances, fériés, semaines A/B, interruptions) ───── */
@@ -300,7 +300,7 @@ function render(){if(!VIEWS[U.view])U.view='cal';document.querySelectorAll('#bna
 const head=(t,sub)=>{const m=OM;OM='';return `<div class="bar"><h2>${t}</h2><span class="msg" id="om">${esc(m)}</span></div>${sub?`<p class="help" style="margin-top:-4px">${sub}</p>`:''}`};
 const optP=(v,vide='— enseignant —')=>`<option value="">${vide}</option>`+S.profs.map(p=>`<option value="${p.id}" ${v===p.id?'selected':''}>${esc(pn(p.id))}</option>`).join('');
 const optI=(v,vide='— installation —')=>`<option value="">${vide}</option>`+S.inst.map(i=>`<option value="${i.id}" ${v===i.id?'selected':''}>${esc(i.nom)}</option>`).join('');
-const clChips=(oc,o='cl')=>`<div class="ocl np">${allCls().map(c=>`<button data-o="${o}" data-c="${esc(c)}" class="${c===oc?'on':''}">${esc(c)}<small>${esc(KL(c).niveau)}</small></button>`).join('')}</div>`;
+const clChips=(oc,o='cl')=>`<div class="ocl np">${allCls().map(c=>`<button data-o="${o}" data-c="${esc(c)}" class="${c===oc?'on':''}" title="${isGrp(c)?'Groupe d\'enseignement':'Classe'}">${esc(lab(c))}<small>${esc(KL(c).niveau)}</small></button>`).join('')}</div>`;
 function noClass(){return `<div class="empty"><b>Aucune classe pour le moment</b>La programmation se prépare sans élèves : saisissez simplement les noms des classes et des groupes prévus pour l'année (onglet Emplois du temps). Les listes Pronote ne sont utiles qu'à la rentrée, dans SuiviProf EPS.<div class="bar" style="justify-content:center;margin-top:14px"><button class="btn y" data-nav="edt">＋ Saisir les classes et groupes</button><button class="btn r" data-g="demo">🧪 Essayer avec un exemple</button></div></div>`}
 
 /* 1. Année */
@@ -366,16 +366,16 @@ function renderEquipe(){let h=head('👥 Équipe et installations',"Les enseigna
 function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits();
  let h=head('🗓️ Emplois du temps',"Pour chaque classe : niveau, enseignant et créneaux d'EPS (jour, horaires, semaines A/B, installation habituelle). La grille et les conflits se mettent à jour à chaque modification.")+'<div class="og">';
  const tr=cls.map(cl=>{const k=KL(cl),hh=k.cren.reduce((s,c)=>s+dur(c)*wgt(c),0);
-  return `<tr class="${cl===oc?'on':''}"><td data-o="cl" data-c="${esc(cl)}" style="cursor:pointer"><b>${esc(cl)}</b></td>
+  return `<tr class="${cl===oc?'on':''}"><td style="white-space:nowrap"><b data-o="cl" data-c="${esc(cl)}" style="cursor:pointer">${esc(lab(cl))}</b> <button class="btn s r" data-o="cl-ren" data-c="${esc(cl)}" title="Renommer, changer classe / groupe" aria-label="Modifier ${esc(cl)}">✎</button><br><span class="help">${isGrp(cl)?'groupe d\'enseignement':'classe'}</span></td>
   <td><select data-k="kniv" data-c="${esc(cl)}" aria-label="Niveau">${NIV.map(v=>`<option ${k.niveau===v?'selected':''}>${v}</option>`).join('')}</select></td>
   <td><select data-k="kprof" data-c="${esc(cl)}" aria-label="Enseignant">${optP(k.prof)}</select></td>
   <td data-o="cl" data-c="${esc(cl)}" style="cursor:pointer">${k.cren.map(c=>`${esc(crLab(c))}${c.inst?' · '+esc(inN(c.inst)):''}${c.prof&&c.prof!==k.prof?' · <i>'+esc(pn(c.prof))+'</i>':''}${cf.ids.has(c.id)?' <b class="ko">⚠</b>':''}`).join('<br>')||'<span class="help">aucun créneau</span>'}</td>
   <td class="n">${fh(hh)}</td><td><button class="btn s k" data-o="cl-rm" data-c="${esc(cl)}" title="Retirer la classe et sa programmation">✕</button></td></tr>`}).join('');
- h+=`<div class="card full"><h3>Classes</h3>${cls.length?`<div class="tw" style="max-height:420px"><table class="t"><thead><tr><th>Classe</th><th>Niveau</th><th>Enseignant</th><th>Créneaux</th><th class="n">h / sem.</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`:noClass()}
- <form id="fcl" style="margin-top:10px;border-top:1px solid var(--bd);padding-top:6px"><label>Ajouter des classes ou des groupes (noms prévus, sans élèves)</label><textarea name="noms" rows="2" placeholder="2NDE 1, 2NDE 2, 1G 1, Groupe Natation 1re… (séparés par des virgules ou un par ligne)" aria-label="Noms des classes"></textarea>
+ h+=`<div class="card full"><h3>Classes et groupes d'enseignement</h3>${cls.length?`<p class="help" style="margin-top:-4px">${cls.filter(c=>!isGrp(c)).length} classe(s) · ${cls.filter(isGrp).length} groupe(s) d'enseignement 👥</p><div class="tw" style="max-height:420px"><table class="t"><thead><tr><th>Classe / groupe</th><th>Niveau</th><th>Enseignant</th><th>Créneaux</th><th class="n">h / sem.</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`:noClass()}
+ <form id="fcl" style="margin-top:10px;border-top:1px solid var(--bd);padding-top:6px"><label>Ajouter des classes ou des groupes d'enseignement (noms prévus, sans élèves)</label><div class="rw"><label class="chk" style="margin:0"><input type="radio" name="typ" value="classe" checked> Classes</label><label class="chk" style="margin:0 0 0 12px"><input type="radio" name="typ" value="groupe"> 👥 Groupes d'enseignement <span class="help">(élèves de plusieurs classes, ex. 1re/Tle)</span></label></div><textarea name="noms" rows="2" placeholder="2NDE 1, 2NDE 2, 1G 1, Groupe Natation 1re… (séparés par des virgules ou un par ligne)" aria-label="Noms des classes"></textarea>
  <div class="rw"><select name="niv" aria-label="Niveau"><option value="">Niveau deviné d'après le nom</option>${NIV.map(v=>`<option>${v}</option>`).join('')}</select><button class="btn s y">＋ Ajouter</button><span class="sp"></span><span class="help">Générer :</span><input type="text" name="pre" placeholder="2NDE " style="width:90px;flex:none" aria-label="Préfixe"><input type="number" name="nb" min="1" max="30" placeholder="nb" style="width:64px" aria-label="Nombre"><button type="button" class="btn s r" data-o="gen-cl">→ 2NDE 1, 2NDE 2…</button></div></form>
- <p class="help">Utilisez si possible les noms de Pronote (ex. « 2NDE 1 ») : à la rentrée, chaque collègue pourra quand même faire correspondre un nom prévu avec sa classe réelle lors de l'import dans SuiviProf EPS.${maeCls().length?` <button class="btn s r" data-o="cl-mae">Reprendre les ${maeCls().length} classe(s) de la liste MesAppsEPS Prof de cet appareil</button>`:''}</p></div>`;
- if(oc){const k=K;h+=`<div class="card full" id="crc"><h3>Créneaux de la classe ${esc(oc)}</h3>${clChips(oc)}
+ <p class="help">La liste est celle de tout l'établissement, saisie ici : elle ne vient pas de la liste d'élèves d'un enseignant. Utilisez si possible les noms de Pronote (ex. « 2NDE 1 », nom du groupe d'enseignement) : à la rentrée, chaque collègue pourra quand même faire correspondre un nom prévu avec sa classe ou son groupe réel lors de l'import dans SuiviProf EPS. ✎ pour renommer une classe ou changer son type.</p></div>`;
+ if(oc){const k=K;h+=`<div class="card full" id="crc"><h3>Créneaux ${isGrp(oc)?'du groupe':'de la classe'} ${esc(lab(oc))}</h3>${clChips(oc)}
  ${k.cren.map((c,i)=>`<div class="rw"><span style="min-width:150px">${placed(c)?`<b>${JOURS[c.jour]} ${c.hd}–${c.hf}</b>`:'<b class="wa">à placer</b>'}</span>
  <select data-k="cr" data-i="${i}" data-p="dur" aria-label="Durée">${durOpts(durM(c))}</select>
  <select data-k="cr" data-i="${i}" data-p="sem" aria-label="Fréquence"><option value="AB">toutes les semaines</option><option value="A" ${c.sem==='A'?'selected':''}>1 sem. sur 2 (A)</option><option value="B" ${c.sem==='B'?'selected':''}>1 sem. sur 2 (B)</option></select>
@@ -445,12 +445,25 @@ $('#view').addEventListener('pointerup',e=>dragEnd(e,true));
 $('#view').addEventListener('pointercancel',e=>dragEnd(e,false));
 $('#view').addEventListener('keydown',e=>{const b=e.target.closest('[data-drag]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();crModal(b.dataset.c,b.dataset.id)}});
 
+function renModal(cl){const K=KL(cl);
+ modal(`<h3>✎ ${esc(lab(cl))}</h3><form id="f"><label>Nom<input name="nom" value="${esc(cl)}" required autocomplete="off"></label>
+ <div class="rw"><label class="chk" style="margin:0"><input type="radio" name="typ" value="classe" ${isGrp(cl)?'':'checked'}> Classe</label><label class="chk" style="margin:0 0 0 12px"><input type="radio" name="typ" value="groupe" ${isGrp(cl)?'checked':''}> 👥 Groupe d'enseignement</label></div>
+ <label>Niveau<select name="niv">${NIV.map(v=>`<option ${K.niveau===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <p class="help">Créneaux, cycles, évaluations et périodes interruptives suivent le nouveau nom.</p>
+ <div class="bar"><button class="btn">Enregistrer</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button></div><p class="msg" id="rm"></p></form>`,m=>{
+  m.querySelector('#f').onsubmit=e=>{e.preventDefault();const f=e.target,n=f.nom.value.trim().replace(/\s+/g,' ');if(!n)return;
+   if(n!==cl&&S.classes[n]){m.querySelector('#rm').textContent='⚠ « '+n+' » existe déjà';return}
+   K.type=f.typ.value==='groupe'?'groupe':'classe';K.niveau=f.niv.value;
+   if(n!==cl){const C={};for(const[k,v]of Object.entries(S.classes))C[k===cl?n:k]=v;S.classes=C;
+    O().inter.forEach(x=>x.classes=x.classes.map(c=>c===cl?n:c));if(U.cl===cl)U.cl=n;if(U.ef==='c:'+cl)U.ef='c:'+n}
+   OM=n!==cl?`✅ « ${cl} » renommé(e) en « ${n} »`:'✅ Modifications enregistrées';save();close();render()}})}
+
 /* 4. Programmation */
 function renderProg(){const cls=allCls(),oc=selCl();
  let h=head('📚 Programmation annuelle',"Les cycles de chaque classe : APSA, champ d'apprentissage, dates, créneaux et installation. Le planning de l'équipe et les contrôles sont en dessous.");
  if(!cls.length){$('#view').innerHTML=h+noClass();return}
  const K=KL(oc),cy=sortCy(K),ch=caH(oc);
- h+=`<div class="card" id="crc"><h3>Cycles de la classe ${esc(oc)} <span class="help" style="text-transform:none;letter-spacing:0">· ${esc(K.niveau)} · ${esc(pn(K.prof)||'enseignant non désigné')}</span></h3>${clChips(oc,'pcl')}
+ h+=`<div class="card" id="crc"><h3>Cycles ${isGrp(oc)?'du groupe':'de la classe'} ${esc(lab(oc))} <span class="help" style="text-transform:none;letter-spacing:0">· ${esc(K.niveau)} · ${esc(pn(K.prof)||'enseignant non désigné')}</span></h3>${clChips(oc,'pcl')}
  ${K.cren.length?'':`<p class="wa">⚠ Cette classe n'a pas encore de créneau : ajoutez-les dans <button class="btn s r" data-nav="edt">🗓️ Emplois du temps</button> pour calculer les séances.</p>`}
  <div class="tw"><table class="t"><thead><tr><th>APSA et CA</th><th>Dates</th><th>Créneaux</th><th>Installation</th><th>Évaluations</th><th class="n">Séances</th><th></th></tr></thead><tbody>
  ${cy.map(c=>{const r=cyS(oc,c),hh=r.out.reduce((n,x)=>n+dur(x.c),0);return `<tr><td style="min-width:200px"><div class="rw" style="margin:0;flex-wrap:nowrap"><input data-k="cy" data-id="${c.id}" data-p="nom" list="apsaL" value="${esc(c.nom)}" style="flex:1;min-width:0" aria-label="APSA">${caSel(c.ca||'',`data-k="cy" data-id="${c.id}" data-p="ca"`)}</div></td>
@@ -492,7 +505,7 @@ function gantt(){const o=O(),D0=o.debut,D1=addD(o.fin,1),N=Math.max(1,dd(D0,D1))
   const H=Math.max(1,lanes.length)*23+5;
   const pl=(o.per[K.eval==='S'?'S':'T']||[]).slice(0,-1).filter(p=>p.au).map(p=>`<i class="pl" style="left:${X(addD(p.au,1))}%" title="Fin du ${esc(p.nom)}"></i>`).join('');
   const ev=cy.flatMap(c=>(c.evals||[]).filter(v=>v.date).map(v=>`<i class="ev${isCCF(v.type)?' ccf':''}" style="left:${X(v.date)}%;top:${7+c._l*23}px" title="${esc(v.type+' · '+c.nom+' · '+frD(v.date))}"></i>`)).join('');
-  h+=`<div class="gr"><div class="gl" data-o="pcl" data-c="${esc(cl)}">${esc(cl)}<small>${esc(pn(K.prof)||'—')}</small></div><div class="trk" style="height:${H}px">${bg}${pl}${ev}${cy.map(c=>`<div class="cb" data-o="pcl" data-c="${esc(cl)}" style="left:${X(c.du)}%;width:calc(${X(addD(c.au,1))-X(c.du)}% - 2px);top:${3+c._l*23}px;background:${colOf(cl,c)}" title="${esc(cl+' · '+c.nom+(c.ca?' ('+c.ca+')':'')+' · '+sh(c.du)+' → '+sh(c.au)+(c.inst?' · '+inN(c.inst):''))}">${esc(c.nom)}</div>`).join('')}</div></div>`}
+  h+=`<div class="gr"><div class="gl" data-o="pcl" data-c="${esc(cl)}">${esc(lab(cl))}<small>${esc(pn(K.prof)||'—')}</small></div><div class="trk" style="height:${H}px">${bg}${pl}${ev}${cy.map(c=>`<div class="cb" data-o="pcl" data-c="${esc(cl)}" style="left:${X(c.du)}%;width:calc(${X(addD(c.au,1))-X(c.du)}% - 2px);top:${3+c._l*23}px;background:${colOf(cl,c)}" title="${esc(cl+' · '+c.nom+(c.ca?' ('+c.ca+')':'')+' · '+sh(c.du)+' → '+sh(c.au)+(c.inst?' · '+inN(c.inst):''))}">${esc(c.nom)}</div>`).join('')}</div></div>`}
  h+='</div>';
  const lg=U.pc==='inst'?S.inst.map((i,n)=>[PAL[n%PAL.length],i.nom]):U.pc==='prof'?S.profs.map(p=>[p.couleur,pn(p.id)]):Object.keys(CAS).map(k=>[CAC[k],k+' · '+CAS[k].split(' ').slice(0,4).join(' ')+'…']);
  return h+`<div class="lgd">${lg.map(([c,t])=>`<span><span class="dot" style="background:${c}"></span>${esc(t)}</span>`).join('')}<span><span class="dot" style="background:rgba(255,255,255,.15)"></span>vacances</span><span>◆ évaluation · <b class="ko">◆</b> CCF / épreuve</span><span style="color:var(--c1)">┊ fin de trimestre / semestre</span></div>`}
@@ -557,7 +570,7 @@ function synthese(){const o=O(),cls=allCls(),Kc=Object.keys(CAS);
  const cal=[['Type','Nom','Du','Au','Classes'],...o.vac.map(v=>['Vacances',v.nom,v.du,v.au,'']),...[...ferMap()].filter(([d])=>d>=o.debut&&d<=o.fin).map(([d,n])=>['Férié',n,d,d,'']),...o.inter.map(x=>['Période interruptive',x.nom,x.du,x.au,x.classes.join(', ')||'toutes']),...o.per.T.map(p=>['Trimestre',p.nom,p.du,p.au,'']),...o.per.S.map(p=>['Semestre',p.nom,p.du,p.au,''])];
  const eq=[['Enseignant','Statut','Classes','EPS h/sem.','AS (h)','Total','ORS','Écart'],...S.profs.map(p=>{const s=service(p.id),t=s.h+(+p.as||0);return[pn(p.id),STAT[p.statut]?.[0]||'',s.cls.join(', '),r2(s.h),+p.as||0,r2(t),+p.ors||0,r2(t-(+p.ors||0))]})];
  const ins=[['Installation','Type','Capacité (classes)','Remarque'],...S.inst.map(i=>[i.nom,i.type,+i.cap||1,i.rem||''])];
- const edt=[['Classe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CRa().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',placed(x.c)?JL[x.c.jour]:'à placer',x.c.hd||'',x.c.hf||fdur(durM(x.c)),x.c.sem==='AB'?'A et B':x.c.sem,pn(x.prof),inN(x.inst)])];
+ const edt=[['Classe / groupe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CRa().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',placed(x.c)?JL[x.c.jour]:'à placer',x.c.hd||'',x.c.hf||fdur(durM(x.c)),x.c.sem==='AB'?'A et B':x.c.sem,pn(x.prof),inN(x.inst)])];
  const evs=[['Date','Type','Classe','Niveau','APSA','CA','Enseignant','Horaire','Installation'],...allEvals().filter(x=>!x.per).map(x=>[x.date,x.type,x.cl,KL(x.cl).niveau,x.c.nom,x.c.ca||'',pn(x.prof),x.cr?x.cr.hd+'–'+x.cr.hf:'pas de séance ce jour',inN(x.inst)])];
  const prog=[['Classe','Niveau','Enseignant','APSA','CA','Du','Au','Créneaux','Installation','Séances','Heures','Évaluations'],...cls.flatMap(cl=>sortCy(KL(cl)).map(c=>{const r=cyS(cl,c);return[cl,KL(cl).niveau,pn(KL(cl).prof),c.nom,c.ca||'',c.du||'',c.au||'',KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(crLab).join(' / '),inN(c.inst)||[...new Set(KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(x=>inN(x.inst)).filter(Boolean))].join(' / '),r.out.length,r2(r.out.reduce((n,x)=>n+dur(x.c),0)),(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')]}))];
  const ca=[['Classe','Niveau',...Kc.map(k=>k+' (h)'),'Points à vérifier'],...cls.map(cl=>{const c=caH(cl);return[cl,KL(cl).niveau,...Kc.map(k=>c[k]?r2(c[k]):0),controles(cl).join(' · ')]})];
@@ -628,7 +641,7 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='in-add')S.inst.push({id:uid(),nom:'',type:'Gymnase',cap:1,rem:''});
  else if(a==='in-rm'){const id=b.dataset.id;S.inst=S.inst.filter(i=>i.id!==id);Object.values(S.classes).forEach(k=>{k.cren.forEach(c=>{if(c.inst===id)c.inst=''});k.cycles.forEach(c=>{if(c.inst===id)c.inst=''})})}
  else if(a==='cl-rm'){delete S.classes[b.dataset.c];OM='Classe retirée'}
- else if(a==='cl-mae'){const L=maeCls();L.forEach(c=>KL(c));OM=`✅ ${L.length} classe(s) ajoutée(s) depuis la liste MesAppsEPS Prof`}
+ else if(a==='cl-ren')return renModal(b.dataset.c);
  else if(a==='gen-cl'){const f=b.closest('form'),pre=f.pre.value||'',n=Math.min(30,+f.nb.value||0);if(!pre.trim()||!n){f.pre.focus();return}f.noms.value=[f.noms.value.trim(),...[...Array(n)].map((_,i)=>pre+(i+1))].filter(Boolean).join(', ');return}
  else if(a==='ev-add'){const c=K.cycles.find(x=>x.id===b.dataset.id);(c.evals=c.evals||[]).push({type:(c.evals.length?'CCF rattrapage':'Fin de cycle'),date:evDefault(oc,c)})}
  else if(a==='ev-rm'){const c=K.cycles.find(x=>x.id===b.dataset.id);c.evals.splice(+b.dataset.i,1)}
@@ -646,17 +659,16 @@ $('#view').addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   K.cycles.forEach(y=>{if(!y.cren||y.cren.length===K.cren.length-1)(y.cren=y.cren||[]).push(c.id)});if(String(U.ef).startsWith('c:')||String(U.ef).startsWith('i:'))U.ef='c:'+oc;if(U.ew&&c.sem!=='AB'&&c.sem!==U.ew)U.ew='';
   OM=`✅ Créneau de ${fdur(c.dur)} créé : faites-le glisser du bac sur la grille`;U.scr='grid';save();render();$('#grid')?.scrollIntoView({block:'start'});return}
  else if(f.id==='fcl'){const L=[...new Set(f.noms.value.split(/[,;\n]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))],nv=f.niv.value;if(!L.length)return;
-  let n=0;for(const c of L){if(S.classes[c])continue;KL(c);if(nv)S.classes[c].niveau=nv;n++}U.cl=L[0];OM=`✅ ${n} classe(s) ajoutée(s)${n<L.length?' ('+(L.length-n)+' déjà présente(s))':''} : réglez niveau, enseignant et créneaux`}
+  const ty=f.typ.value==='groupe'?'groupe':'classe';let n=0;for(const c of L){if(S.classes[c])continue;KL(c).type=ty;if(nv)S.classes[c].niveau=nv;n++}U.cl=L[0];OM=`✅ ${n} ${ty==='groupe'?'groupe(s) d\'enseignement ajouté(s)':'classe(s) ajoutée(s)'}${n<L.length?' ('+(L.length-n)+' déjà présente(s))':''} : réglez niveau, enseignant et créneaux`}
  save();render()});
 document.addEventListener('click',async e=>{const n=e.target.closest('[data-nav]');if(n){U.view=n.dataset.nav;render();scrollTo(0,0);return}
  const g=e.target.closest('[data-g]');if(!g)return;const k=g.dataset.g;
  if(k==='share'){U.view='share';render();scrollTo(0,0)}
- else if(k==='list')$('#fList').click();else if(k==='demo')demo();
+ else if(k==='demo')demo();
  else if(k==='dl')dlPack('');else if(k==='dlp')dlPack(g.dataset.id);
  else if(k==='xlsx'){try{dlBlob(synthese(),`CoordoEPS_synthese_${slug(S.etab)||'equipe'}_${annee()}.xlsx`);msg('⬇ Tableau de synthèse lancé')}catch(x){msg('❌ '+x.message,1)}}
  else if(k==='sync')sync();else if(k==='xmae')exportMAE();else if(k==='rest')$('#fJson').click();
  else if(k==='reset'){if(!g.dataset.ok){g.dataset.ok=1;g.textContent='Confirmer : tout effacer ?';return}S={v:1,etab:'',auteur:'',org:null,profs:[],inst:[],classes:{}};OM='Programmation effacée';save();render()}});
-$('#fList').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await EPS.importFile(f);E=await EPS.all();msg(`✅ ${E.length} élève(s) chargé(s)`);render()}catch(x){msg('❌ '+x.message,1)}};
 $('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.format!==FMT||!j.classes)throw new Error('ce n\'est pas un fichier CoordoEPS');
  if(j.pour&&!confirm(`Ce fichier ne contient que les classes de ${(j.profs||[]).find(p=>p.id===j.pour)?.nom||'un enseignant'}. Le restaurer quand même ?`))return;
  const cl={};for(const[k,v]of Object.entries(j.classes)){const{effectif,...r}=v;cl[k]=r}
@@ -668,7 +680,7 @@ render();
 (async()=>{try{E=await EPS.all()}catch(x){E=[]}render()})();
 }
 </script>
-<script src="portail-barre.js" data-pdc="prof" defer></script>
+<script src="portail-barre.js" data-pdc="prof" data-import="non" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-# CoordoEPS (v1.2.0)
+# CoordoEPS (v1.3.0)
 Application du **coordonnateur EPS**, intégrée à MesAppsEPS Prof (identifiant d'application : `coordoeps`).
 Elle organise l'année de toute l'équipe, puis la transmet à chaque enseignant, qui l'importe dans **SuiviProf EPS**.
 
-**Sans élèves** : la programmation se prépare en fin d'année, avant les listes Pronote. Elle repose uniquement sur les noms de classes et de groupes prévus, les périodes, les cycles, les dates d'évaluation (fin de période, fin de cycle, CCF), les APSA et la répartition des installations. La liste Pronote du portail n'est jamais mélangée aux classes de la programmation (reprise facultative des noms seulement). À la rentrée, SuiviProf EPS fait correspondre chaque nom prévu avec la classe Pronote réelle.
+**Sans élèves** : la programmation se prépare en fin d'année, avant les listes Pronote. Elle repose uniquement sur les noms de classes et de groupes prévus, les périodes, les cycles, les dates d'évaluation (fin de période, fin de cycle, CCF), les APSA et la répartition des installations. La liste des classes et des groupes d'enseignement est celle de tout l'établissement, saisie dans CoordoEPS : aucun import d'élèves ni reprise des classes depuis la liste d'un enseignant (barre commune chargée avec `data-import="non"`). Chaque entrée a un type `classe` ou `groupe` (👥, comme les groupes d'enseignement du portail) et peut être renommée (✎). À la rentrée, SuiviProf EPS fait correspondre chaque nom prévu avec la classe Pronote réelle.
 
 - **📅 Année** : « Préparer l'année suivante » (décale périodes, cycles et évaluations d'un nombre entier de semaines, efface interruptions et bascules A/B, recharge les vacances officielles, option : retirer les enseignants des classes).
    établissement, coordonnateur, rentrée et fin des cours, zone et vacances (calendrier officiel 2026-2027 intégré, mise à jour depuis data.education.gouv.fr), fériés (option Alsace-Moselle, Pentecôte), périodes interruptives par classe, trimestres/semestres, semaines A/B avec bascules. Mêmes règles que SuiviProf EPS.
