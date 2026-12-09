@@ -286,7 +286,8 @@ const teaches=(pid,cl)=>KL(cl).prof===pid||coP(cl).includes(pid)||KL(cl).cren.so
 /* Service hebdomadaire : EPS (classes, groupes d'enseignement), section sportive, projets ; l'AS est comptée par le forfait (ses créneaux ne s'ajoutent pas).
    s.h = EPS + section + projets (heures comptées dans l'ORS avec le forfait AS) */
 function service(pid){const r={eps:0,sec:0,prj:0,h:0,cls:new Set()};for(const x of CRa())if(profsOf(x).includes(pid)){const n=KL(x.cl).niveau,v=dur(x.c)*wgt(x.c);r.cls.add(x.cl);
-  if(n==='AS')continue;if(n==='Section sportive')r.sec+=v;else if(n==='Groupe projet')r.prj+=v;else r.eps+=v}
+  if(n==='AS')continue;const sh=v/Math.max(1,profsOf(x).length); /* section / projet partagé : heures réparties entre les enseignants (2 h à 2 = 1 h chacun) */
+  if(n==='Section sportive')r.sec+=sh;else if(n==='Groupe projet')r.prj+=sh;else r.eps+=v}
  r.h=r.eps+r.sec+r.prj;r.cls=[...r.cls];return r}
 /* Conflits hebdomadaires : un enseignant sur deux créneaux en même temps, une installation au-delà de sa capacité */
 function conflits(){const L=CR(),P=[],I=[],ids=new Set(),seen=new Set();
@@ -411,7 +412,7 @@ function renderEquipe(){let h=head('👥 Équipe et installations',"Les enseigna
   return `<tr><td><span class="dot" style="background:${p.couleur}"></span><b>${esc(pn(p.id))}</b></td><td>${esc(s.cls.join(', '))||'<span class="help">aucune</span>'}</td><td class="n">${fh(s.eps)}</td><td class="n">${s.sec?fh(s.sec):'<span class="help">–</span>'}</td><td class="n">${s.prj?fh(s.prj):'<span class="help">–</span>'}</td><td class="n">${fh(+p.as||0)}</td><td class="n"><b>${fh(tot)}</b></td><td class="n">${fh(+p.ors||0)}</td>
   <td class="n ${d>0?'wa':d<0?'ko':'ok'}">${d>0?'+'+fh(d)+' (HSA)':d<0?fh(d)+' à attribuer':'✓ complet'}</td></tr>`}).join('');
  h+=`<div class="card full pr"><h3>Services de l'équipe</h3>${S.profs.length?`<div class="tw"><table class="t"><thead><tr><th>Enseignant</th><th>Classes</th><th class="n">EPS / sem.</th><th class="n">Section sportive</th><th class="n">Projets</th><th class="n">AS (forfait)</th><th class="n">Total</th><th class="n">ORS</th><th class="n">Écart</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="help">Heures hebdomadaires moyennes calculées à partir des créneaux (un créneau en semaine A ou B compte pour moitié). EPS = classes et groupes d'enseignement ; les heures de section sportive et de projets ont leurs colonnes et comptent dans le total comparé à l'ORS ; les créneaux du niveau « AS » ne s'ajoutent pas : l'AS est comptée par le forfait. Les créneaux se règlent dans Emplois du temps.</p>`:'<p class="help">Ajoutez d\'abord les enseignants.</p>'}</div></div>`;
+ <p class="help">Heures hebdomadaires moyennes calculées à partir des créneaux (un créneau en semaine A ou B compte pour moitié). EPS = classes et groupes d'enseignement ; les heures de section sportive et de projets ont leurs colonnes et comptent dans le total comparé à l'ORS (partagées entre co-responsables : 2 h à deux enseignants = 1 h chacun) ; les créneaux du niveau « AS » ne s'ajoutent pas : l'AS est comptée par le forfait. Les créneaux se règlent dans Emplois du temps.</p>`:'<p class="help">Ajoutez d\'abord les enseignants.</p>'}</div></div>`;
  $('#view').innerHTML=h}
 
 /* 3. Emplois du temps */
