@@ -1,9 +1,19 @@
 [
   {
-    "v": "1.2.3",
+    "v": "1.3.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.3.0",
+    "date": "2026-12-09",
+    "titre": "Classes et groupes d'enseignement",
+    "items": [
+      "Classes et groupes d'enseignement sont distingués, comme dans MesAppsEPS Prof : choisissez « Classes » ou « 👥 Groupes d'enseignement » à l'ajout ; les groupes sont marqués 👥 dans les listes, les emplois du temps et le planning.",
+      "Bouton ✎ sur chaque classe ou groupe : renommer, changer de type (classe ↔ groupe) ou de niveau. Créneaux, cycles, évaluations et périodes interruptives suivent le nouveau nom.",
+      "La liste des classes et des groupes est celle de tout l'établissement, saisie dans CoordoEPS : le bouton d'import des élèves de l'en-tête et la reprise des classes depuis la liste d'un enseignant sont retirés, pour éviter les erreurs."
     ]
   },
   {
