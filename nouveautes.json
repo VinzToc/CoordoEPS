@@ -1,5 +1,15 @@
 [
   {
+    "v": "1.4.0",
+    "date": "2026-12-09",
+    "titre": "Créneaux en masse",
+    "items": [
+      "Emplois du temps : nouvelle carte « Créer des créneaux pour plusieurs classes ou groupes ». Cochez un niveau entier d'un clic, toutes les classes, tous les groupes 👥 ou une sélection.",
+      "Choisissez la durée, la fréquence (toutes les semaines, semaine A ou B), le nombre de créneaux par classe et, si vous le souhaitez, l'installation.",
+      "Les créneaux arrivent dans le bac « à placer » de la grille, ou sont placés directement au même jour et à la même heure pour toute la sélection (barrette, niveau en même temps)."
+    ]
+  },
+  {
     "v": "1.3.1",
     "date": "2026-12-09",
     "items": [
