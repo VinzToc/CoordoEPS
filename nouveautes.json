@@ -1,9 +1,17 @@
 [
   {
-    "v": "1.7.1",
+    "v": "1.8.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.8.0",
+    "date": "2026-12-09",
+    "items": [
+      "Nouveaux niveaux pour les classes et groupes : Section sportive, AS et Groupe projet. Ils sont proposés dans toutes les listes et reconnus d'après le nom (« Section sportive foot », « AS Badminton », « UNSS… », « Projet raid »).",
+      "Les créneaux du niveau AS apparaissent sur la grille et dans les conflits, mais ne s'ajoutent pas aux heures d'EPS du service : l'AS est comptée par le forfait de chaque enseignant."
     ]
   },
   {
