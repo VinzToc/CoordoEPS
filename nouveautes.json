@@ -1,5 +1,15 @@
 [
   {
+    "v": "1.5.0",
+    "date": "2026-12-09",
+    "titre": "Une seule tuile pour créer les créneaux",
+    "items": [
+      "Emplois du temps : la tuile « Créer les créneaux des classes / groupes » est toujours affichée. Cochez une ou plusieurs classes ou groupes (un niveau entier d'un clic), puis définissez autant de créneaux que nécessaire avec « ＋ Ajouter un créneau » : durée, fréquence, installation, et si vous le souhaitez jour et heure.",
+      "Un seul clic crée tous ces créneaux pour toute la sélection (ex. 2 h le lundi + 1 h 30 en semaine A pour chaque classe de 2nde). La liste des créneaux reste prête pour l'appliquer à un autre niveau.",
+      "La tuile de la classe sert désormais à modifier ses créneaux (durée, fréquence, ✎ jour, heure, installation, enseignant, ✕) et son mode d'évaluation."
+    ]
+  },
+  {
     "v": "1.4.0",
     "date": "2026-12-09",
     "titre": "Créneaux en masse",
