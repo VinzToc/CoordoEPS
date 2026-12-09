@@ -264,16 +264,19 @@ const semSel=(v,attrs,pl)=>`<select ${attrs} aria-label="Fréquence"><option val
 const semFix=c=>{if(placed(c)){if(c.sem==='2')c.sem='A'}else if(c.sem==='A'||c.sem==='B')c.sem='2';return c};
 const crLab=c=>placed(c)?`${JOURS[c.jour]} ${c.hd}–${c.hf}${c.sem==='AB'?'':' · sem. '+c.sem}`:`à placer · ${fdur(durM(c))}${c.sem==='AB'?'':' · 1 sem. sur 2'}`;
 const dur=c=>durM(c)/60,wgt=c=>c.sem==='AB'?1:.5;
-const CRa=()=>allCls().flatMap(cl=>KL(cl).cren.map(c=>({cl,c,prof:crP(cl,c),inst:c.inst||''})));
+const coP=cl=>isGrp(cl)&&KL(cl).prof2&&KL(cl).prof2!==KL(cl).prof?KL(cl).prof2:'';
+const profsOf=x=>[x.prof,x.co].filter(Boolean);
+const pnCl=cl=>[pn(KL(cl).prof),pn(coP(cl))].filter(Boolean).join(' + ');
+const CRa=()=>allCls().flatMap(cl=>KL(cl).cren.map(c=>({cl,c,prof:crP(cl,c),co:coP(cl),inst:c.inst||''})));
 const CR=()=>CRa().filter(x=>placed(x.c));
 const DUREES=[30,45,55,60,90,100,110,120,150,180,210,240];
 const ovl=(a,b)=>placed(a)&&placed(b)&&+a.jour===+b.jour&&tm(a.hd)<tm(b.hf)&&tm(b.hd)<tm(a.hf)&&(a.sem==='AB'||b.sem==='AB'||a.sem===b.sem);
-const teaches=(pid,cl)=>KL(cl).prof===pid||KL(cl).cren.some(c=>c.prof===pid);
-function service(pid){let h=0;const cls=new Set();for(const x of CRa())if(x.prof===pid){h+=dur(x.c)*wgt(x.c);cls.add(x.cl)}return{h,cls:[...cls]}}
+const teaches=(pid,cl)=>KL(cl).prof===pid||coP(cl)===pid||KL(cl).cren.some(c=>c.prof===pid);
+function service(pid){let h=0;const cls=new Set();for(const x of CRa())if(profsOf(x).includes(pid)){h+=dur(x.c)*wgt(x.c);cls.add(x.cl)}return{h,cls:[...cls]}}
 /* Conflits hebdomadaires : un enseignant sur deux créneaux en même temps, une installation au-delà de sa capacité */
 function conflits(){const L=CR(),P=[],I=[],ids=new Set(),seen=new Set();
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!ovl(a.c,b.c))continue;
-  if(a.prof&&a.prof===b.prof){P.push({a,b});ids.add(a.c.id);ids.add(b.c.id)}}
+  const pc=profsOf(a).filter(p=>profsOf(b).includes(p));if(pc.length){P.push({a,b,p:pc[0]});ids.add(a.c.id);ids.add(b.c.id)}}
  for(const a of L){if(!a.inst)continue;const g=L.filter(b=>b.inst===a.inst&&ovl(a.c,b.c)),cap=+(IN(a.inst)?.cap||1);
   if(g.length>cap){g.forEach(x=>ids.add(x.c.id));const k=a.inst+'|'+g.map(x=>x.c.id).sort().join();if(!seen.has(k)){seen.add(k);I.push({inst:a.inst,g,cap})}}}
  return{P,I,ids}}
@@ -357,7 +360,7 @@ function nextModal(){const o=O(),y=+o.debut.slice(0,4),nd=(y+1)+o.debut.slice(4)
    const w=Math.round(dd(o.debut,f.du.value)/7)*7,sd=d=>d?addD(d,w):d;
    o.debut=f.du.value;o.fin=f.au.value<f.du.value?addD(f.du.value,300):f.au.value;o.flip=[];o.inter=[];
    for(const t of ['T','S'])o.per[t].forEach((p,i,a)=>{p.du=i?sd(p.du):o.debut;p.au=i===a.length-1?o.fin:sd(p.au)});
-   for(const K of Object.values(S.classes)){if(f.pf.checked){K.prof='';K.cren.forEach(c=>c.prof='')}
+   for(const K of Object.values(S.classes)){if(f.pf.checked){K.prof='';K.prof2='';K.cren.forEach(c=>c.prof='')}
     if(f.cy.checked)K.cycles.forEach(c=>{c.du=sd(c.du);c.au=sd(c.au);(c.evals||[]).forEach(v=>v.date=sd(v.date))});else K.cycles=[]}
    FER=WK=null;let vm;m.querySelector('#nm').textContent='Chargement du calendrier officiel…';
    try{o.vac=await vacNet();vm='vacances officielles chargées'}catch(x){o.vac=annee()==='2026-2027'?vacDef(o.zone):[];vm=o.vac.length?'calendrier 2026-2027 intégré':'⚠ vacances à saisir (calendrier officiel indisponible)'}
@@ -389,7 +392,7 @@ function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits(
  const tr=cls.map(cl=>{const k=KL(cl),hh=k.cren.reduce((s,c)=>s+dur(c)*wgt(c),0);
   return `<tr class="${cl===oc?'on':''}"><td style="white-space:nowrap"><b data-o="cl" data-c="${esc(cl)}" style="cursor:pointer">${esc(lab(cl))}</b> <button class="btn s r" data-o="cl-ren" data-c="${esc(cl)}" title="Renommer, changer classe / groupe" aria-label="Modifier ${esc(cl)}">✎</button><br><span class="help">${isGrp(cl)?'groupe d\'enseignement':'classe'}</span></td>
   <td><select data-k="kniv" data-c="${esc(cl)}" aria-label="Niveau">${NIV.map(v=>`<option ${k.niveau===v?'selected':''}>${v}</option>`).join('')}</select></td>
-  <td><select data-k="kprof" data-c="${esc(cl)}" aria-label="Enseignant">${optP(k.prof)}</select></td>
+  <td><select data-k="kprof" data-c="${esc(cl)}" aria-label="Enseignant">${optP(k.prof)}</select>${isGrp(cl)?`<br><select data-k="kprof2" data-c="${esc(cl)}" aria-label="Enseignant co-responsable" style="margin-top:4px" title="Enseignant co-responsable du groupe">${optP(k.prof2||'','— co-responsable —')}</select>`:''}</td>
   <td data-o="cl" data-c="${esc(cl)}" style="cursor:pointer">${k.cren.map(c=>`${esc(crLab(c))}${c.inst?' · '+esc(inN(c.inst)):''}${c.prof&&c.prof!==k.prof?' · <i>'+esc(pn(c.prof))+'</i>':''}${cf.ids.has(c.id)?' <b class="ko">⚠</b>':''}`).join('<br>')||'<span class="help">aucun créneau</span>'}</td>
   <td class="n">${fh(hh)}</td><td><button class="btn s k" data-o="cl-rm" data-c="${esc(cl)}" title="Retirer la classe et sa programmation">✕</button></td></tr>`}).join('');
  h+=`<div class="card full"><h3>Classes et groupes d'enseignement</h3>${cls.length?`<p class="help" style="margin-top:-4px">${cls.filter(c=>!isGrp(c)).length} classe(s) · ${cls.filter(isGrp).length} groupe(s) d'enseignement 👥</p><div class="tw" style="max-height:420px"><table class="t"><thead><tr><th>Classe / groupe</th><th>Niveau</th><th>Enseignant</th><th>Créneaux</th><th class="n">h / sem.</th><th></th></tr></thead><tbody>${tr}</tbody></table></div>`:noClass()}
@@ -412,7 +415,7 @@ function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits(
  <select data-k="ew" aria-label="Semaines"><option value="">Semaines A et B</option><option value="A" ${U.ew==='A'?'selected':''}>Semaine A</option><option value="B" ${U.ew==='B'?'selected':''}>Semaine B</option></select><label class="chk" style="margin:0"><input type="checkbox" data-k="sat" ${U.sat?'checked':''}> samedi</label><span class="sp"></span><button class="btn s r" data-o="print" data-p="edt">🖨 Imprimer</button></div>
  <p class="help">${esc(efLab())}${U.ew?' · semaine '+U.ew:''} · couleur = enseignant · demi-colonne hachurée = 1 semaine sur 2 (gauche A, droite B) · contour rouge = conflit · glissez un créneau pour le déplacer (au bac pour le retirer de la grille), touchez-le pour l'installation et l'enseignant.</p>${tray()}${grille(cf)}
  <div class="lgd">${S.profs.map(p=>`<span><span class="dot" style="background:${p.couleur}"></span>${esc(pn(p.id))}</span>`).join('')}</div></div>`;
- h+=`<div class="card full"><h3>Conflits d'emploi du temps</h3>${cf.P.length||cf.I.length?'<ul style="margin:0;padding-left:20px">'+cf.P.map(({a,b})=>`<li class="ko"><b>${esc(pn(a.prof))}</b> a deux classes en même temps : ${esc(a.cl)} (${esc(crLab(a.c))}) et ${esc(b.cl)} (${esc(crLab(b.c))})</li>`).join('')
+ h+=`<div class="card full"><h3>Conflits d'emploi du temps</h3>${cf.P.length||cf.I.length?'<ul style="margin:0;padding-left:20px">'+cf.P.map(({a,b,p})=>`<li class="ko"><b>${esc(pn(p))}</b> a deux classes ou groupes en même temps : ${esc(a.cl)} (${esc(crLab(a.c))}) et ${esc(b.cl)} (${esc(crLab(b.c))})</li>`).join('')
   +cf.I.map(x=>`<li class="wa"><b>${esc(inN(x.inst))}</b> (${x.cap} classe${x.cap>1?'s':''} max.) : ${x.g.map(y=>esc(y.cl)+' '+esc(crLab(y.c))).join(' · ')}</li>`).join('')+'</ul><p class="help">Les conflits d\'installation tiennent compte de l\'installation habituelle des créneaux ; le détail date par date (installation propre à chaque cycle) est dans Programmation.</p>':'<p class="ok">✓ Aucun conflit d\'enseignant ni d\'installation.</p>'}</div></div>`;
  $('#view').innerHTML=h;if(U.scr){const c=U.scr==='grid'?null:$('#crc');if(c)c.scrollIntoView({block:'start'});U.scr=0}}
 /* Création de créneaux en masse : sélection par niveau, classes et groupes ; dans le bac ou placés directement */
@@ -435,11 +438,11 @@ function bulkCard(cls){const sel=new Set(bsel()),nivs=[...new Set(cls.map(c=>KL(
  <div class="bar"><button type="button" class="btn y" data-o="bgo">＋ Créer <span id="bnl">${BL.length}</span> créneau(x) pour <span id="bcnt">${sel.size}</span> classe(s) / groupe(s)</button><span class="msg" id="bm"></span></div></div>`}
 function durOpts(v){const L=[...new Set([...DUREES,v])].sort((a,b)=>a-b);return L.map(m=>`<option value="${m}" ${m===v?'selected':''}>${fdur(m)}</option>`).join('')}
 function efLab(){const[t,v]=String(U.ef).split(/:(.*)/);return t==='p'?'Enseignant : '+pn(v):t==='i'?'Installation : '+inN(v):t==='c'?'Classe : '+v:'Toute l\'équipe'}
-const flt=L=>{const[t,v]=String(U.ef).split(/:(.*)/);L=L.filter(x=>t==='p'?x.prof===v:t==='i'?x.inst===v:t==='c'?x.cl===v:true);return U.ew?L.filter(x=>x.c.sem==='AB'||x.c.sem==='2'||x.c.sem===U.ew):L};
+const flt=L=>{const[t,v]=String(U.ef).split(/:(.*)/);L=L.filter(x=>t==='p'?profsOf(x).includes(v):t==='i'?x.inst===v:t==='c'?x.cl===v:true);return U.ew?L.filter(x=>x.c.sem==='AB'||x.c.sem==='2'||x.c.sem===U.ew):L};
 let G={h0:480,h1:1080,PX:1.1};
 function tray(){const L=flt(CRa().filter(x=>!placed(x.c)));
  return `<div class="tray np" id="tray" aria-label="Créneaux à placer">${L.length?'<span class="help">À placer :</span>':''}${L.map(x=>`<div class="tc${x.c.sem!=='AB'?' ab':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="background-color:${pcol(x.prof)}" title="Faire glisser sur la grille">
-  <b>${esc(x.cl)}</b>${fdur(durM(x.c))}${x.c.sem!=='AB'?' · 1 sem./2':''}<br><i style="font-style:normal;opacity:.8">${esc(pin(x.prof)||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`).join('')||'<span class="help">Bac des créneaux à placer : vide. Créez un créneau dans la carte de la classe, ou glissez ici un créneau de la grille pour le retirer.</span>'}</div>`}
+  <b>${esc(x.cl)}</b>${fdur(durM(x.c))}${x.c.sem!=='AB'?' · 1 sem./2':''}<br><i style="font-style:normal;opacity:.8">${esc(profsOf(x).map(pin).join('+')||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`).join('')||'<span class="help">Bac des créneaux à placer : vide. Créez un créneau dans la carte de la classe, ou glissez ici un créneau de la grille pour le retirer.</span>'}</div>`}
 function grille(cf){const L=flt(CR());
  const days=[1,2,3,4,5,...(U.sat||L.some(x=>+x.c.jour===6)?[6]:[])];let h0=Math.min(480,...L.map(x=>tm(x.c.hd))),h1=Math.max(1080,...L.map(x=>tm(x.c.hf)));h0=Math.floor(h0/60)*60;h1=Math.ceil(h1/60)*60;
  const PX=1.1,H=(h1-h0)*PX;G={h0,h1,PX};let g=`<div class="wg" style="--nd:${days.length};--h:${H}px"><div class="dh"></div>${days.map(d=>`<div class="dh">${JL[d]}</div>`).join('')}<div class="hc">`;
@@ -448,12 +451,12 @@ function grille(cf){const L=flt(CR());
   const lanes=[];D.forEach(x=>{const s0=tm(x.c.hd),need=x.c.sem==='A'?[0]:x.c.sem==='B'?[1]:[0,1];let i=lanes.findIndex(l=>need.every(k=>l[k]<=s0));if(i<0){i=lanes.length;lanes.push([0,0])}need.forEach(k=>lanes[i][k]=tm(x.c.hf));x.l=i});
   const n=Math.max(1,lanes.length);g+=`<div class="dc" data-d="${d}" data-n="${n}">${U.ew||n>1?'':'<span class="abm">A</span><span class="abm" style="left:auto;right:4px">B</span>'}`;for(let m=h0+60;m<h1;m+=60)g+=`<div class="hl" style="top:${(m-h0)*PX}px"></div>`;
   g+=D.map(x=>{const top=(tm(x.c.hd)-h0)*PX,hh=Math.max(18,(tm(x.c.hf)-tm(x.c.hd))*PX-2);
-   return `<div class="blk${x.c.sem!=='AB'?' ab':''}${cf.ids.has(x.c.id)?' cf':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="top:${top}px;height:${hh}px;left:calc(${(x.l+(x.c.sem==='B'&&!U.ew?.5:0))*100/n}% + 2px);width:calc(${(x.c.sem==='AB'||U.ew?1:.5)*100/n}% - 4px);background-color:${pcol(x.prof)}" title="${esc(x.cl+' · '+crLab(x.c)+(x.prof?' · '+pn(x.prof):'')+(x.inst?' · '+inN(x.inst):''))}">
-   <b>${esc(x.cl)}</b>${x.c.hd}–${x.c.hf}${x.c.sem!=='AB'?' · '+x.c.sem:''}<br><i>${esc(pin(x.prof)||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`}).join('')+'</div>'}
+   return `<div class="blk${x.c.sem!=='AB'?' ab':''}${cf.ids.has(x.c.id)?' cf':''}" tabindex="0" data-drag data-c="${esc(x.cl)}" data-id="${x.c.id}" style="top:${top}px;height:${hh}px;left:calc(${(x.l+(x.c.sem==='B'&&!U.ew?.5:0))*100/n}% + 2px);width:calc(${(x.c.sem==='AB'||U.ew?1:.5)*100/n}% - 4px);background-color:${pcol(x.prof)}" title="${esc(x.cl+' · '+crLab(x.c)+(x.prof?' · '+profsOf(x).map(pn).join(' + '):'')+(x.inst?' · '+inN(x.inst):''))}">
+   <b>${esc(x.cl)}</b>${x.c.hd}–${x.c.hf}${x.c.sem!=='AB'?' · '+x.c.sem:''}<br><i>${esc(profsOf(x).map(pin).join('+')||'?')}${x.inst?' · '+esc(inN(x.inst)):''}</i></div>`}).join('')+'</div>'}
  return g+'</div>'}
 function crModal(cl,id){const k=KL(cl),c=k.cren.find(x=>x.id===id);if(!c)return;const pl=placed(c);
  modal(`<h3>Créneau · ${esc(cl)}</h3><p class="help">${pl?esc(JL[c.jour]+' '+c.hd+'–'+c.hf):'Pas encore placé sur la grille'} · ${esc(semL(c))}</p><form id="f">
- <label>Installation<select name="inst">${optI(c.inst||'')}</select></label><label>Enseignant du créneau<select name="prof">${optP(c.prof||'','enseignant de la classe ('+(pn(k.prof)||'non désigné')+')')}</select></label>
+ <label>Installation<select name="inst">${optI(c.inst||'')}</select></label>${coP(cl)?`<p class="help">Co-responsable du groupe : <b>${esc(pn(coP(cl)))}</b> (réglable dans le tableau des classes et groupes).</p>`:''}<label>Enseignant du créneau<select name="prof">${optP(c.prof||'','enseignant de la classe ('+(pn(k.prof)||'non désigné')+')')}</select></label>
  <div class="rw"><label>Jour<select name="jour"><option value="0">— à placer —</option>${[1,2,3,4,5,6].map(j=>`<option value="${j}" ${+c.jour===j?'selected':''}>${JL[j]}</option>`).join('')}</select></label><label>Début<input type="time" name="hd" value="${c.hd||''}" step="300"></label><label>Durée<select name="dur">${durOpts(durM(c))}</select></label>
  <label>Fréquence<select name="sem"><option value="AB">toutes les semaines</option>${pl?`<option value="A" ${c.sem==='A'?'selected':''}>1 sur 2 (A)</option><option value="B" ${c.sem==='B'?'selected':''}>1 sur 2 (B)</option>`:`<option value="2" ${c.sem!=='AB'?'selected':''}>1 semaine sur 2</option>`}</select></label></div>
  <div class="bar"><button class="btn">Enregistrer</button><button type="button" class="btn k" id="del">Supprimer</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button></div></form>`,m=>{
@@ -501,7 +504,7 @@ function renderProg(){const cls=allCls(),oc=selCl();
  let h=head('📚 Programmation annuelle',"Les cycles de chaque classe : APSA, champ d'apprentissage, dates, créneaux et installation. Le planning de l'équipe et les contrôles sont en dessous.");
  if(!cls.length){$('#view').innerHTML=h+noClass();return}
  const K=KL(oc),cy=sortCy(K),ch=caH(oc);
- h+=`<div class="card" id="crc"><h3>Cycles ${isGrp(oc)?'du groupe':'de la classe'} ${esc(lab(oc))} <span class="help" style="text-transform:none;letter-spacing:0">· ${esc(K.niveau)} · ${esc(pn(K.prof)||'enseignant non désigné')}</span></h3>${clChips(oc,'pcl')}
+ h+=`<div class="card" id="crc"><h3>Cycles ${isGrp(oc)?'du groupe':'de la classe'} ${esc(lab(oc))} <span class="help" style="text-transform:none;letter-spacing:0">· ${esc(K.niveau)} · ${esc(pnCl(oc)||'enseignant non désigné')}</span></h3>${clChips(oc,'pcl')}
  ${K.cren.length?'':`<p class="wa">⚠ Cette classe n'a pas encore de créneau : ajoutez-les dans <button class="btn s r" data-nav="edt">🗓️ Emplois du temps</button> pour calculer les séances.</p>`}
  <div class="tw"><table class="t"><thead><tr><th>APSA et CA</th><th>Dates</th><th>Créneaux</th><th>Installation</th><th>Évaluations</th><th class="n">Séances</th><th></th></tr></thead><tbody>
  ${cy.map(c=>{const r=cyS(oc,c),hh=r.out.reduce((n,x)=>n+dur(x.c),0);return `<tr><td style="min-width:200px"><div class="rw" style="margin:0;flex-wrap:nowrap"><input data-k="cy" data-id="${c.id}" data-p="nom" list="apsaL" value="${esc(c.nom)}" style="flex:1;min-width:0" aria-label="APSA">${caSel(c.ca||'',`data-k="cy" data-id="${c.id}" data-p="ca"`)}</div></td>
@@ -543,7 +546,7 @@ function gantt(){const o=O(),D0=o.debut,D1=addD(o.fin,1),N=Math.max(1,dd(D0,D1))
   const H=Math.max(1,lanes.length)*23+5;
   const pl=(o.per[K.eval==='S'?'S':'T']||[]).slice(0,-1).filter(p=>p.au).map(p=>`<i class="pl" style="left:${X(addD(p.au,1))}%" title="Fin du ${esc(p.nom)}"></i>`).join('');
   const ev=cy.flatMap(c=>(c.evals||[]).filter(v=>v.date).map(v=>`<i class="ev${isCCF(v.type)?' ccf':''}" style="left:${X(v.date)}%;top:${7+c._l*23}px" title="${esc(v.type+' · '+c.nom+' · '+frD(v.date))}"></i>`)).join('');
-  h+=`<div class="gr"><div class="gl" data-o="pcl" data-c="${esc(cl)}">${esc(lab(cl))}<small>${esc(pn(K.prof)||'—')}</small></div><div class="trk" style="height:${H}px">${bg}${pl}${ev}${cy.map(c=>`<div class="cb" data-o="pcl" data-c="${esc(cl)}" style="left:${X(c.du)}%;width:calc(${X(addD(c.au,1))-X(c.du)}% - 2px);top:${3+c._l*23}px;background:${colOf(cl,c)}" title="${esc(cl+' · '+c.nom+(c.ca?' ('+c.ca+')':'')+' · '+sh(c.du)+' → '+sh(c.au)+(c.inst?' · '+inN(c.inst):''))}">${esc(c.nom)}</div>`).join('')}</div></div>`}
+  h+=`<div class="gr"><div class="gl" data-o="pcl" data-c="${esc(cl)}">${esc(lab(cl))}<small>${esc(pnCl(cl)||'—')}</small></div><div class="trk" style="height:${H}px">${bg}${pl}${ev}${cy.map(c=>`<div class="cb" data-o="pcl" data-c="${esc(cl)}" style="left:${X(c.du)}%;width:calc(${X(addD(c.au,1))-X(c.du)}% - 2px);top:${3+c._l*23}px;background:${colOf(cl,c)}" title="${esc(cl+' · '+c.nom+(c.ca?' ('+c.ca+')':'')+' · '+sh(c.du)+' → '+sh(c.au)+(c.inst?' · '+inN(c.inst):''))}">${esc(c.nom)}</div>`).join('')}</div></div>`}
  h+='</div>';
  const lg=U.pc==='inst'?S.inst.map((i,n)=>[PAL[n%PAL.length],i.nom]):U.pc==='prof'?S.profs.map(p=>[p.couleur,pn(p.id)]):Object.keys(CAS).map(k=>[CAC[k],k+' · '+CAS[k].split(' ').slice(0,4).join(' ')+'…']);
  return h+`<div class="lgd">${lg.map(([c,t])=>`<span><span class="dot" style="background:${c}"></span>${esc(t)}</span>`).join('')}<span><span class="dot" style="background:rgba(255,255,255,.15)"></span>vacances</span><span>◆ évaluation · <b class="ko">◆</b> CCF / épreuve</span><span style="color:var(--c1)">┊ fin de trimestre / semestre</span></div>`}
@@ -610,14 +613,14 @@ function synthese(){const o=O(),cls=allCls(),Kc=Object.keys(CAS);
  const cal=[['Type','Nom','Du','Au','Classes'],...o.vac.map(v=>['Vacances',v.nom,v.du,v.au,'']),...[...ferMap()].filter(([d])=>d>=o.debut&&d<=o.fin).map(([d,n])=>['Férié',n,d,d,'']),...o.inter.map(x=>['Période interruptive',x.nom,x.du,x.au,x.classes.join(', ')||'toutes']),...o.per.T.map(p=>['Trimestre',p.nom,p.du,p.au,'']),...o.per.S.map(p=>['Semestre',p.nom,p.du,p.au,''])];
  const eq=[['Enseignant','Statut','Classes','EPS h/sem.','AS (h)','Total','ORS','Écart'],...S.profs.map(p=>{const s=service(p.id),t=s.h+(+p.as||0);return[pn(p.id),STAT[p.statut]?.[0]||'',s.cls.join(', '),r2(s.h),+p.as||0,r2(t),+p.ors||0,r2(t-(+p.ors||0))]})];
  const ins=[['Installation','Type','Capacité (classes)','Remarque'],...S.inst.map(i=>[i.nom,i.type,+i.cap||1,i.rem||''])];
- const edt=[['Classe / groupe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CRa().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',placed(x.c)?JL[x.c.jour]:'à placer',x.c.hd||'',x.c.hf||fdur(durM(x.c)),x.c.sem==='AB'?'A et B':x.c.sem,pn(x.prof),inN(x.inst)])];
+ const edt=[['Classe / groupe','Niveau','Effectif','Jour','Début','Fin','Semaines','Enseignant','Installation'],...CRa().map(x=>[x.cl,KL(x.cl).niveau,eff(x.cl)||'',placed(x.c)?JL[x.c.jour]:'à placer',x.c.hd||'',x.c.hf||fdur(durM(x.c)),x.c.sem==='AB'?'A et B':x.c.sem,profsOf(x).map(pn).join(' + '),inN(x.inst)])];
  const evs=[['Date','Type','Classe','Niveau','APSA','CA','Enseignant','Horaire','Installation'],...allEvals().filter(x=>!x.per).map(x=>[x.date,x.type,x.cl,KL(x.cl).niveau,x.c.nom,x.c.ca||'',pn(x.prof),x.cr?x.cr.hd+'–'+x.cr.hf:'pas de séance ce jour',inN(x.inst)])];
- const prog=[['Classe','Niveau','Enseignant','APSA','CA','Du','Au','Créneaux','Installation','Séances','Heures','Évaluations'],...cls.flatMap(cl=>sortCy(KL(cl)).map(c=>{const r=cyS(cl,c);return[cl,KL(cl).niveau,pn(KL(cl).prof),c.nom,c.ca||'',c.du||'',c.au||'',KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(crLab).join(' / '),inN(c.inst)||[...new Set(KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(x=>inN(x.inst)).filter(Boolean))].join(' / '),r.out.length,r2(r.out.reduce((n,x)=>n+dur(x.c),0)),(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')]}))];
+ const prog=[['Classe','Niveau','Enseignant','APSA','CA','Du','Au','Créneaux','Installation','Séances','Heures','Évaluations'],...cls.flatMap(cl=>sortCy(KL(cl)).map(c=>{const r=cyS(cl,c);return[cl,KL(cl).niveau,pnCl(cl),c.nom,c.ca||'',c.du||'',c.au||'',KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(crLab).join(' / '),inN(c.inst)||[...new Set(KL(cl).cren.filter(x=>(c.cren||[]).includes(x.id)).map(x=>inN(x.inst)).filter(Boolean))].join(' / '),r.out.length,r2(r.out.reduce((n,x)=>n+dur(x.c),0)),(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')]}))];
  const ca=[['Classe','Niveau',...Kc.map(k=>k+' (h)'),'Points à vérifier'],...cls.map(cl=>{const c=caH(cl);return[cl,KL(cl).niveau,...Kc.map(k=>c[k]?r2(c[k]):0),controles(cl).join(' · ')]})];
  return xlsx([{name:'Programmation',rows:prog},{name:'Évaluations',rows:evs},{name:'Emplois du temps',rows:edt},{name:'Équipe et services',rows:eq},{name:'Installations',rows:ins},{name:'Heures par CA',rows:ca},{name:'Calendrier',rows:cal.slice(0,1).concat(cal.slice(1).sort((a,b)=>String(a[2]).localeCompare(String(b[2]))))}])}
 
 /* MesAppsEPS Prof : une ligne par cycle pour chaque élève de la classe */
-function lignes(cl){const K=S.classes[cl];if(!K)return[];return sortCy(K).filter(c=>c.du&&c.au).map(c=>{const cr=K.cren.filter(x=>(c.cren||[]).includes(x.id));return{Date:c.du,Fin:c.au,Cycle:c.nom,CA:c.ca||'',Enseignant:pn([...new Set(cr.map(x=>crP(cl,x)))][0]||K.prof),Installation:inN(c.inst)||[...new Set(cr.map(x=>inN(x.inst)).filter(Boolean))].join(' / '),'Créneaux':cr.map(crLab).join(' / '),'Séances':cyS(cl,c).out.length,'Évaluations':(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')}})}
+function lignes(cl){const K=S.classes[cl];if(!K)return[];return sortCy(K).filter(c=>c.du&&c.au).map(c=>{const cr=K.cren.filter(x=>(c.cren||[]).includes(x.id));return{Date:c.du,Fin:c.au,Cycle:c.nom,CA:c.ca||'',Enseignant:[pn([...new Set(cr.map(x=>crP(cl,x)))][0]||K.prof),pn(coP(cl))].filter(Boolean).join(' + '),Installation:inN(c.inst)||[...new Set(cr.map(x=>inN(x.inst)).filter(Boolean))].join(' / '),'Créneaux':cr.map(crLab).join(' / '),'Séances':cyS(cl,c).out.length,'Évaluations':(c.evals||[]).filter(v=>v.date).map(v=>v.type+' '+v.date).join(' / ')}})}
 async function sync(){const m=$('#sm');try{E=await EPS.all();if(!E.length)throw new Error('aucune liste d\'élèves sur cet appareil');let n=0,k=0;
  for(const e of E){const l=lignes(e.classe);const had=e.ext&&e.ext[APP];if(!l.length&&!had)continue;await EPS.setExt(APP,e.id,{lignes:l});n++;k+=l.length}
  m.style.color='var(--ok)';m.textContent=`✅ ${n} élève(s) mis à jour (${k} ligne(s))`}catch(x){m.style.color='var(--ko)';m.textContent='❌ '+x.message}}
@@ -656,7 +659,7 @@ $('#view').addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!k)re
  else if(k==='per')o.per[t.dataset.pt][+t.dataset.i][t.dataset.p]=val;
  else if(k==='pf'){const p=PR(t.dataset.id),f=t.dataset.p;p[f]=f==='ors'||f==='as'?+val||0:f==='nom'?val.trim().toUpperCase():val.trim();if(f==='statut')p.ors=STAT[val][1]}
  else if(k==='in'){const i=IN(t.dataset.id),f=t.dataset.p;i[f]=f==='cap'?Math.max(1,+val||1):val.trim()}
- else if(k==='kniv')KL(t.dataset.c).niveau=val;else if(k==='kprof')KL(t.dataset.c).prof=val;
+ else if(k==='kniv')KL(t.dataset.c).niveau=val;else if(k==='kprof')KL(t.dataset.c).prof=val;else if(k==='kprof2')KL(t.dataset.c).prof2=val;
  else if(k==='cr'){const c=K.cren[+t.dataset.i],f=t.dataset.p;if(f==='dur'){c.dur=+val;if(placed(c))c.hf=hm(Math.min(23*60+55,tm(c.hd)+c.dur))}else c[f]=val}
  else if(k==='eval')K.eval=val;
  else if(k==='cy'){const c=K.cycles.find(x=>x.id===t.dataset.id),f=t.dataset.p;c[f]=f==='nom'?val.trim()||c.nom:val;if(f==='nom'&&val in APSA)c.ca=caOf(val);if(f==='du'&&c.au&&c.au<val)c.au=val}
@@ -680,7 +683,7 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='int-rm')o.inter.splice(+b.dataset.i,1);
  else if(a==='flip'){const m=b.dataset.m,i=o.flip.indexOf(m);if(i<0)o.flip.push(m);else o.flip.splice(i,1)}
  else if(a==='pf-add')S.profs.push({id:uid(),nom:'',prenom:'',statut:'cert',ors:20,as:3,couleur:PAL[S.profs.length%PAL.length]});
- else if(a==='pf-rm'){const id=b.dataset.id;S.profs=S.profs.filter(p=>p.id!==id);Object.values(S.classes).forEach(k=>{if(k.prof===id)k.prof='';k.cren.forEach(c=>{if(c.prof===id)c.prof=''})})}
+ else if(a==='pf-rm'){const id=b.dataset.id;S.profs=S.profs.filter(p=>p.id!==id);Object.values(S.classes).forEach(k=>{if(k.prof===id)k.prof='';if(k.prof2===id)k.prof2='';k.cren.forEach(c=>{if(c.prof===id)c.prof=''})})}
  else if(a==='in-add')S.inst.push({id:uid(),nom:'',type:'Gymnase',cap:1,rem:''});
  else if(a==='in-rm'){const id=b.dataset.id;S.inst=S.inst.filter(i=>i.id!==id);Object.values(S.classes).forEach(k=>{k.cren.forEach(c=>{if(c.inst===id)c.inst=''});k.cycles.forEach(c=>{if(c.inst===id)c.inst=''})})}
  else if(a==='cl-rm'){delete S.classes[b.dataset.c];OM='Classe retirée'}
