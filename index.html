@@ -190,8 +190,10 @@ const APSA={"Activités libres":"","Multi-activités":"","Athlétisme":"CA1","Ac
 const caOf=n=>APSA[n]??'';
 const caSel=(v,attrs)=>`<select ${attrs} aria-label="Champ d'apprentissage"><option value="">CA ?</option>${Object.keys(CAS).map(k=>`<option value="${k}" title="${esc(CAS[k])}" ${v===k?'selected':''}>${k}</option>`).join('')}</select>`;
 const caTag=k=>k?`<span class="code" style="background:${CAC[k]}" title="${esc(CAS[k])}">${k}</span>`:'';
-const NIV=['6e','5e','4e','3e','2nde','1re','Tle','2nde Pro','1re Pro','Tle Pro','CAP 1','CAP 2','Autre'];
-function guessNiv(cl){const s=String(cl).toUpperCase().replace(/\s+/g,'');
+const NIV=['6e','5e','4e','3e','2nde','1re','Tle','2nde Pro','1re Pro','Tle Pro','CAP 1','CAP 2','Section sportive','AS','Groupe projet','Autre'];
+function guessNiv(cl){const u=String(cl).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ if(/SECTION|SPORT[- ]?ETUDE/.test(u))return'Section sportive';if(/^(AS|UNSS)\b|ASSOCIATION SPORTIVE/.test(u))return'AS';if(/PROJET/.test(u))return'Groupe projet';
+ const s=String(cl).toUpperCase().replace(/\s+/g,'');
  if(/CAP/.test(s))return/^(1|CAP1)/.test(s)||/CAP.?1/.test(s)?'CAP 1':'CAP 2';const pro=/PRO|BAC|MRC|MELEC|MSPC|ASSP|GA|AGORA|MCV/.test(s);
  if(/^6/.test(s))return'6e';if(/^5/.test(s))return'5e';if(/^4/.test(s))return'4e';if(/^3/.test(s))return'3e';
  if(/^(2|SECONDE|SEC)/.test(s))return pro?'2nde Pro':'2nde';if(/^(1|PREM)/.test(s))return pro?'1re Pro':'1re';if(/^(T|TERM)/.test(s))return pro?'Tle Pro':'Tle';
@@ -272,7 +274,8 @@ const CR=()=>CRa().filter(x=>placed(x.c));
 const DUREES=[30,45,55,60,90,100,110,120,150,180,210,240];
 const ovl=(a,b)=>placed(a)&&placed(b)&&+a.jour===+b.jour&&tm(a.hd)<tm(b.hf)&&tm(b.hd)<tm(a.hf)&&(a.sem==='AB'||b.sem==='AB'||a.sem===b.sem);
 const teaches=(pid,cl)=>KL(cl).prof===pid||coP(cl)===pid||KL(cl).cren.some(c=>c.prof===pid);
-function service(pid){let h=0;const cls=new Set();for(const x of CRa())if(profsOf(x).includes(pid)){h+=dur(x.c)*wgt(x.c);cls.add(x.cl)}return{h,cls:[...cls]}}
+/* les créneaux d'AS relèvent du forfait AS : ils ne s'ajoutent pas aux heures d'EPS */
+function service(pid){let h=0;const cls=new Set();for(const x of CRa())if(profsOf(x).includes(pid)){if(KL(x.cl).niveau!=='AS')h+=dur(x.c)*wgt(x.c);cls.add(x.cl)}return{h,cls:[...cls]}}
 /* Conflits hebdomadaires : un enseignant sur deux créneaux en même temps, une installation au-delà de sa capacité */
 function conflits(){const L=CR(),P=[],I=[],ids=new Set(),seen=new Set();
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!ovl(a.c,b.c))continue;
@@ -383,7 +386,7 @@ function renderEquipe(){let h=head('👥 Équipe et installations',"Les enseigna
   return `<tr><td><span class="dot" style="background:${p.couleur}"></span><b>${esc(pn(p.id))}</b></td><td>${esc(s.cls.join(', '))||'<span class="help">aucune</span>'}</td><td class="n">${fh(s.h)}</td><td class="n">${fh(+p.as||0)}</td><td class="n"><b>${fh(tot)}</b></td><td class="n">${fh(+p.ors||0)}</td>
   <td class="n ${d>0?'wa':d<0?'ko':'ok'}">${d>0?'+'+fh(d)+' (HSA)':d<0?fh(d)+' à attribuer':'✓ complet'}</td></tr>`}).join('');
  h+=`<div class="card full pr"><h3>Services de l'équipe</h3>${S.profs.length?`<div class="tw"><table class="t"><thead><tr><th>Enseignant</th><th>Classes</th><th class="n">EPS / sem.</th><th class="n">AS</th><th class="n">Total</th><th class="n">ORS</th><th class="n">Écart</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="help">Heures hebdomadaires moyennes calculées à partir des créneaux (un créneau en semaine A ou B compte pour moitié). Les créneaux se règlent dans Emplois du temps.</p>`:'<p class="help">Ajoutez d\'abord les enseignants.</p>'}</div></div>`;
+ <p class="help">Heures hebdomadaires moyennes calculées à partir des créneaux (un créneau en semaine A ou B compte pour moitié). Les créneaux du niveau « AS » ne s'ajoutent pas aux heures d'EPS : l'AS est comptée par le forfait. Les créneaux se règlent dans Emplois du temps.</p>`:'<p class="help">Ajoutez d\'abord les enseignants.</p>'}</div></div>`;
  $('#view').innerHTML=h}
 
 /* 3. Emplois du temps */
