@@ -1,9 +1,18 @@
 [
   {
-    "v": "1.11.1",
+    "v": "1.12.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.12.0",
+    "date": "2026-12-09",
+    "items": [
+      "Services de l'équipe : deux nouvelles colonnes, « Section sportive » et « Projets ». La colonne EPS ne compte plus que les classes et groupes d'enseignement.",
+      "Les heures de section sportive et de projets sont bien comptées dans le total comparé à l'ORS (avec le forfait AS) ; les créneaux d'AS restent hors total, l'AS étant comptée par le forfait.",
+      "Mêmes colonnes dans la feuille « Équipe et services » du tableau de synthèse .xlsx."
     ]
   },
   {
