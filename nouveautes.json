@@ -1,9 +1,17 @@
 [
   {
-    "v": "1.13.2",
+    "v": "1.13.3",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.13.2",
+    "date": "2026-12-09",
+    "items": [
+      "Initiales des enseignants sur la grille : quand deux collègues ont les mêmes (ex. Vincent THOMAS et Vincent TOCQUIN → « VT »), elles sont allongées automatiquement (« VTh », « VTo »).",
+      "Nouvelle colonne « Initiales » dans le tableau des enseignants (Équipe) pour choisir sa propre abréviation (ex. THO, TOC) ; laissée vide, les initiales automatiques s'appliquent."
     ]
   },
   {
