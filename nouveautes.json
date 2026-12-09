@@ -1,9 +1,19 @@
 [
   {
-    "v": "1.6.1",
+    "v": "1.7.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.7.0",
+    "date": "2026-12-09",
+    "titre": "Co-responsable des groupes d'enseignement",
+    "items": [
+      "Groupes d'enseignement 👥 : une seconde liste permet de désigner un enseignant co-responsable (tableau des classes et groupes, onglet Emplois du temps).",
+      "Le co-responsable est pris en compte partout : heures de service (les heures du groupe comptent pour les deux enseignants), conflits d'emploi du temps, grille filtrée par enseignant, planning annuel, fichier de programmation par enseignant, tableau de synthèse .xlsx et fiches élèves de MesAppsEPS.",
+      "Dans SuiviProf EPS, le groupe est coché automatiquement à l'import pour l'enseignant comme pour le co-responsable."
     ]
   },
   {
