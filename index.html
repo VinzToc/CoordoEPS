@@ -84,7 +84,6 @@ tr[data-o]{cursor:pointer}
 .blk.cf{outline:3px solid #ff3b3b;outline-offset:-1px}
 .blk,.tc{touch-action:none;user-select:none;-webkit-user-select:none}.blk:focus-visible,.tc:focus-visible{outline:3px solid var(--c1)}
 .blk.drg,.tc.drg{opacity:.3}
-.bk summary{cursor:pointer;font-weight:900;color:var(--c1);letter-spacing:.04em;list-style:none}.bk summary::-webkit-details-marker{display:none}.bk summary::before{content:'▸ ';}.bk[open] summary::before{content:'▾ '}
 .bkn{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}.bkn .chk{margin:0}
 .bkn .btn{min-width:86px}
 .tray{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;min-height:56px;border:2px dashed var(--bd);border-radius:14px;padding:8px;margin:8px 0;background:rgba(0,0,0,.15)}
@@ -388,16 +387,14 @@ function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits(
  <div class="rw"><select name="niv" aria-label="Niveau"><option value="">Niveau deviné d'après le nom</option>${NIV.map(v=>`<option>${v}</option>`).join('')}</select><button class="btn s y">＋ Ajouter</button><span class="sp"></span><span class="help">Générer :</span><input type="text" name="pre" placeholder="2NDE " style="width:90px;flex:none" aria-label="Préfixe"><input type="number" name="nb" min="1" max="30" placeholder="nb" style="width:64px" aria-label="Nombre"><button type="button" class="btn s r" data-o="gen-cl">→ 2NDE 1, 2NDE 2…</button></div></form>
  <p class="help">La liste est celle de tout l'établissement, saisie ici : elle ne vient pas de la liste d'élèves d'un enseignant. Utilisez si possible les noms de Pronote (ex. « 2NDE 1 », nom du groupe d'enseignement) : à la rentrée, chaque collègue pourra quand même faire correspondre un nom prévu avec sa classe ou son groupe réel lors de l'import dans SuiviProf EPS. ✎ pour renommer une classe ou changer son type.</p></div>`;
  if(cls.length)h+=bulkCard(cls);
- if(oc){const k=K;h+=`<div class="card full" id="crc"><h3>Créneaux ${isGrp(oc)?'du groupe':'de la classe'} ${esc(lab(oc))}</h3>${clChips(oc)}
+ if(oc){const k=K;h+=`<div class="card full" id="crc"><h3>Créneaux ${isGrp(oc)?'du groupe':'de la classe'} ${esc(lab(oc))} : modifier</h3>${clChips(oc)}
  ${k.cren.map((c,i)=>`<div class="rw"><span style="min-width:150px">${placed(c)?`<b>${JOURS[c.jour]} ${c.hd}–${c.hf}</b>`:'<b class="wa">à placer</b>'}</span>
  <select data-k="cr" data-i="${i}" data-p="dur" aria-label="Durée">${durOpts(durM(c))}</select>
  <select data-k="cr" data-i="${i}" data-p="sem" aria-label="Fréquence"><option value="AB">toutes les semaines</option><option value="A" ${c.sem==='A'?'selected':''}>1 sem. sur 2 (A)</option><option value="B" ${c.sem==='B'?'selected':''}>1 sem. sur 2 (B)</option></select>
  <span class="help">${esc(inN(c.inst)||'installation ?')} · ${esc(pn(crP(oc,c))||'enseignant ?')}</span>
- ${cf.ids.has(c.id)?'<b class="ko" title="Conflit : voir plus bas">⚠</b>':''}<span class="sp"></span><button class="btn s r" data-o="cr-ed" data-id="${c.id}">✎</button><button class="btn s k" data-o="cr-rm" data-i="${i}">✕</button></div>`).join('')||'<p class="help">Aucun créneau pour le moment.</p>'}
- <form id="fcr" class="rw" style="border-top:1px solid var(--bd);padding-top:8px;margin-top:8px"><b>Nouveau créneau :</b><select name="dur" aria-label="Durée">${durOpts(120)}</select>
- <select name="sem" aria-label="Fréquence"><option value="AB">toutes les semaines</option><option value="A">1 semaine sur 2</option></select><button class="btn s y">＋ Créer et placer sur la grille</button></form>
+ ${cf.ids.has(c.id)?'<b class="ko" title="Conflit : voir plus bas">⚠</b>':''}<span class="sp"></span><button class="btn s r" data-o="cr-ed" data-id="${c.id}">✎</button><button class="btn s k" data-o="cr-rm" data-i="${i}">✕</button></div>`).join('')||'<p class="help">Aucun créneau pour le moment : créez-les dans la tuile ci-dessus.</p>'}
  <div class="rw"><label class="chk" style="margin:0">Évaluation :</label><label class="chk" style="margin:0"><input type="radio" name="ev" data-k="eval" value="T" ${k.eval!=='S'?'checked':''}> trimestres</label><label class="chk" style="margin:0 0 0 8px"><input type="radio" name="ev" data-k="eval" value="S" ${k.eval==='S'?'checked':''}> semestres</label></div>
- <p class="help">Le créneau arrive dans le bac « à placer » de la grille : faites-le glisser sur le jour et l'heure voulus, puis touchez-le pour choisir l'installation et l'enseignant (s'il diffère de celui de la classe). Un créneau « 1 semaine sur 2 » occupe une demi-colonne : à gauche = semaine A, à droite = semaine B.</p></div>`}
+ <p class="help">Les créneaux se créent dans la tuile « Créer les créneaux des classes / groupes » ci-dessus. Ici : durée et fréquence, ✎ pour le jour, l'heure, l'installation et l'enseignant, ✕ pour supprimer. Sur la grille, un créneau « 1 semaine sur 2 » occupe une demi-colonne : à gauche = semaine A, à droite = semaine B.</p></div>`}
  h+=`<div class="card full pr" id="grid"><h3>Grille de la semaine</h3><div class="rw np"><select data-k="ef" aria-label="Afficher"><option value="all">Tous les créneaux de l'équipe</option>
  <optgroup label="Un enseignant">${S.profs.map(p=>`<option value="p:${p.id}" ${U.ef==='p:'+p.id?'selected':''}>${esc(pn(p.id))}</option>`).join('')}</optgroup>
  <optgroup label="Une installation">${S.inst.map(i=>`<option value="i:${i.id}" ${U.ef==='i:'+i.id?'selected':''}>${esc(i.nom)}</option>`).join('')}</optgroup>
@@ -407,21 +404,25 @@ function renderEdt(){const cls=allCls(),oc=selCl(),K=oc?KL(oc):null,cf=conflits(
  <div class="lgd">${S.profs.map(p=>`<span><span class="dot" style="background:${p.couleur}"></span>${esc(pn(p.id))}</span>`).join('')}</div></div>`;
  h+=`<div class="card full"><h3>Conflits d'emploi du temps</h3>${cf.P.length||cf.I.length?'<ul style="margin:0;padding-left:20px">'+cf.P.map(({a,b})=>`<li class="ko"><b>${esc(pn(a.prof))}</b> a deux classes en même temps : ${esc(a.cl)} (${esc(crLab(a.c))}) et ${esc(b.cl)} (${esc(crLab(b.c))})</li>`).join('')
   +cf.I.map(x=>`<li class="wa"><b>${esc(inN(x.inst))}</b> (${x.cap} classe${x.cap>1?'s':''} max.) : ${x.g.map(y=>esc(y.cl)+' '+esc(crLab(y.c))).join(' · ')}</li>`).join('')+'</ul><p class="help">Les conflits d\'installation tiennent compte de l\'installation habituelle des créneaux ; le détail date par date (installation propre à chaque cycle) est dans Programmation.</p>':'<p class="ok">✓ Aucun conflit d\'enseignant ni d\'installation.</p>'}</div></div>`;
- $('#view').innerHTML=h;const bk=$('#bulk');if(bk)bk.ontoggle=()=>{U.bopen=bk.open;saveU()};if(U.scr){const c=U.scr==='grid'?null:$('#crc');if(c)c.scrollIntoView({block:'start'});U.scr=0}}
+ $('#view').innerHTML=h;if(U.scr){const c=U.scr==='grid'?null:$('#crc');if(c)c.scrollIntoView({block:'start'});U.scr=0}}
 /* Création de créneaux en masse : sélection par niveau, classes et groupes ; dans le bac ou placés directement */
 const bsel=()=>{const S0=new Set(allCls());U.bsel=(U.bsel||[]).filter(c=>S0.has(c));return U.bsel};
-function bulkCard(cls){const sel=new Set(bsel()),nivs=[...new Set(cls.map(c=>KL(c).niveau))];
- return `<div class="card full"><details class="bk" id="bulk" ${U.bopen?'open':''}><summary>＋ Créer des créneaux pour plusieurs classes ou groupes</summary>
- <p class="help">Cochez un niveau entier ou des classes et groupes, puis créez le même créneau pour chacun : ils arrivent dans le bac « à placer » de la grille, ou sont placés directement si vous indiquez un jour et une heure (barrette, niveau en même temps…).</p>
+const blines=()=>{if(!Array.isArray(U.blines)||!U.blines.length)U.blines=[{dur:120,sem:'AB',inst:'',jour:0,hd:''}];return U.blines};
+function bulkCard(cls){const sel=new Set(bsel()),nivs=[...new Set(cls.map(c=>KL(c).niveau))],BL=blines();
+ return `<div class="card full" id="bulk"><h3>Créer les créneaux des classes / groupes</h3>
+ <p class="help">1. Cochez une ou plusieurs classes ou groupes (un niveau entier d'un clic). 2. Définissez un ou plusieurs créneaux. 3. Créez-les pour toute la sélection : ils arrivent dans le bac « à placer » de la grille, ou sont placés directement si vous indiquez un jour et une heure.</p>
  <div class="rw"><button type="button" class="btn s r" data-o="b-all">Toutes les classes</button><button type="button" class="btn s r" data-o="b-grp">Tous les groupes 👥</button><button type="button" class="btn s r" data-o="b-none">Aucune</button></div>
  ${nivs.map(n=>{const L=cls.filter(c=>KL(c).niveau===n),all=L.every(c=>sel.has(c));return `<div class="bkn"><button type="button" class="btn s ${all?'y':'r'}" data-o="b-niv" data-n="${esc(n)}" title="Tout cocher ou décocher">${esc(n)}</button>
   ${L.map(c=>`<label class="chk"><input type="checkbox" data-k="bsel" value="${esc(c)}" ${sel.has(c)?'checked':''}> ${esc(lab(c))} <span class="help">${KL(c).cren.length?'('+KL(c).cren.length+')':''}</span></label>`).join('')}</div>`}).join('')}
- <form id="fbulk"><div class="rw" style="margin-top:8px"><label>Durée<select name="dur">${durOpts(120)}</select></label>
- <label>Fréquence<select name="sem"><option value="AB">toutes les semaines</option><option value="A">1 semaine sur 2 (A)</option><option value="B">1 semaine sur 2 (B)</option></select></label>
- <label>Créneaux par classe<select name="nb">${[1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label>
- <label>Installation<select name="inst">${optI('','— à choisir plus tard —')}</select></label></div>
- <div class="rw"><span class="help">Placer directement (facultatif, 1 créneau par classe) :</span><select name="jour" aria-label="Jour"><option value="0">— non, dans le bac —</option>${[1,2,3,4,5,6].map(j=>`<option value="${j}">${JL[j]}</option>`).join('')}</select><input type="time" name="hd" step="300" aria-label="Début"></div>
- <div class="bar"><button class="btn y" id="bgo">＋ Créer pour <span id="bcnt">${sel.size}</span> classe(s) / groupe(s)</button><span class="msg" id="bm"></span></div></form></details></div>`}
+ <label style="margin-top:12px">Créneaux à créer pour chaque classe / groupe coché(e)</label>
+ ${BL.map((l,i)=>`<div class="rw"><b style="width:22px">${i+1}.</b><select data-k="bl" data-i="${i}" data-p="dur" aria-label="Durée">${durOpts(+l.dur||120)}</select>
+  <select data-k="bl" data-i="${i}" data-p="sem" aria-label="Fréquence"><option value="AB">toutes les semaines</option><option value="A" ${l.sem==='A'?'selected':''}>1 sem. sur 2 (A)</option><option value="B" ${l.sem==='B'?'selected':''}>1 sem. sur 2 (B)</option></select>
+  <select data-k="bl" data-i="${i}" data-p="inst" aria-label="Installation">${optI(l.inst||'','installation plus tard')}</select>
+  <select data-k="bl" data-i="${i}" data-p="jour" aria-label="Jour"><option value="0">dans le bac (à placer)</option>${[1,2,3,4,5,6].map(j=>`<option value="${j}" ${+l.jour===j?'selected':''}>${JL[j]}</option>`).join('')}</select>
+  <input type="time" step="300" data-k="bl" data-i="${i}" data-p="hd" value="${esc(l.hd||'')}" aria-label="Début">
+  ${BL.length>1?`<button type="button" class="btn s k" data-o="bl-del" data-i="${i}" aria-label="Retirer ce créneau">✕</button>`:''}</div>`).join('')}
+ <div class="rw"><button type="button" class="btn s r" data-o="bl-add">＋ Ajouter un créneau</button><span class="help">ex. 2 h le lundi + 1 h 30 le jeudi pour chaque classe de 2nde</span></div>
+ <div class="bar"><button type="button" class="btn y" data-o="bgo">＋ Créer <span id="bnl">${BL.length}</span> créneau(x) pour <span id="bcnt">${sel.size}</span> classe(s) / groupe(s)</button><span class="msg" id="bm"></span></div></div>`}
 function durOpts(v){const L=[...new Set([...DUREES,v])].sort((a,b)=>a-b);return L.map(m=>`<option value="${m}" ${m===v?'selected':''}>${fdur(m)}</option>`).join('')}
 function efLab(){const[t,v]=String(U.ef).split(/:(.*)/);return t==='p'?'Enseignant : '+pn(v):t==='i'?'Installation : '+inN(v):t==='c'?'Classe : '+v:'Toute l\'équipe'}
 const flt=L=>{const[t,v]=String(U.ef).split(/:(.*)/);L=L.filter(x=>t==='p'?x.prof===v:t==='i'?x.inst===v:t==='c'?x.cl===v:true);return U.ew?L.filter(x=>x.c.sem==='AB'||x.c.sem===U.ew):L};
@@ -651,6 +652,7 @@ $('#view').addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!k)re
  else if(k==='cyc-cr'){const c=K.cycles.find(x=>x.id===t.dataset.id);c.cren=(c.cren||[]).filter(x=>x!==val);if(t.checked)c.cren.push(val)}
  else if(k==='ef'||k==='ew'||k==='pc'||k==='pn'){U[k]=val;return render()}
  else if(k==='sat'){U.sat=t.checked;return render()}
+ else if(k==='bl'){const l=blines()[+t.dataset.i],f=t.dataset.p;l[f]=f==='dur'||f==='jour'?+val:val;saveU();return}
  else if(k==='bsel'){const L=bsel().filter(c=>c!==val);if(t.checked)L.push(val);U.bsel=L;const n=$('#bcnt');if(n)n.textContent=L.length;
   const row=t.closest('.bkn'),bn=row&&row.querySelector('[data-o=b-niv]');if(bn){const all=[...row.querySelectorAll('[data-k=bsel]')].every(x=>x.checked);bn.classList.toggle('y',all);bn.classList.toggle('r',!all)}saveU();return}
  save();render()});
@@ -671,10 +673,19 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='in-rm'){const id=b.dataset.id;S.inst=S.inst.filter(i=>i.id!==id);Object.values(S.classes).forEach(k=>{k.cren.forEach(c=>{if(c.inst===id)c.inst=''});k.cycles.forEach(c=>{if(c.inst===id)c.inst=''})})}
  else if(a==='cl-rm'){delete S.classes[b.dataset.c];OM='Classe retirée'}
  else if(a==='cl-ren')return renModal(b.dataset.c);
+ else if(a==='bl-add'){const B=blines(),l=B[B.length-1];B.push({dur:l.dur,sem:l.sem,inst:l.inst,jour:0,hd:''});saveU();return render()}
+ else if(a==='bl-del'){blines().splice(+b.dataset.i,1);saveU();return render()}
+ else if(a==='bgo'){const L=bsel(),B=blines(),m=$('#bm');if(!L.length){m.style.color='var(--ko)';m.textContent='⚠ Cochez au moins une classe ou un groupe';return}
+  let n=0,np=0;for(const cl of L){const K=KL(cl);for(const l of B){const d=+l.dur||120,a0=l.hd?tm(l.hd):null,pl=+l.jour>0&&a0!=null;
+    const c={id:uid(),jour:pl?+l.jour:0,hd:pl?hm(a0):'',hf:pl?hm(Math.min(23*60+55,a0+d)):'',dur:d,sem:l.sem||'AB',inst:l.inst||'',prof:''};K.cren.push(c);
+    K.cycles.forEach(y=>{if(!y.cren||y.cren.length===K.cren.length-1)(y.cren=y.cren||[]).push(c.id)});n++;if(!pl)np++}}
+  if(String(U.ef).startsWith('c:'))U.ef='all';if(U.ew&&B.some(l=>l.sem!=='AB'&&l.sem!==U.ew))U.ew='';U.bsel=[];
+  OM=`✅ ${n} créneau(x) créé(s) pour ${L.length} classe(s) / groupe(s)`+(np?` : ${np} dans le bac, à faire glisser sur la grille`:' et placés sur la grille');
+  U.scr='grid';save();render();$('#grid')?.scrollIntoView({block:'start'});return}
  else if(a==='b-all'||a==='b-grp'||a==='b-none'||a==='b-niv'){const cls=allCls();let L=bsel();
   if(a==='b-all')L=cls.filter(c=>!isGrp(c));else if(a==='b-grp')L=cls.filter(isGrp);else if(a==='b-none')L=[];
   else{const N=cls.filter(c=>KL(c).niveau===b.dataset.n),all=N.every(c=>L.includes(c));L=all?L.filter(c=>!N.includes(c)):[...new Set([...L,...N])]}
-  U.bsel=L;U.bopen=true;saveU();return render()}
+  U.bsel=L;saveU();return render()}
  else if(a==='gen-cl'){const f=b.closest('form'),pre=f.pre.value||'',n=Math.min(30,+f.nb.value||0);if(!pre.trim()||!n){f.pre.focus();return}f.noms.value=[f.noms.value.trim(),...[...Array(n)].map((_,i)=>pre+(i+1))].filter(Boolean).join(', ');return}
  else if(a==='ev-add'){const c=K.cycles.find(x=>x.id===b.dataset.id);(c.evals=c.evals||[]).push({type:(c.evals.length?'CCF rattrapage':'Fin de cycle'),date:evDefault(oc,c)})}
  else if(a==='ev-rm'){const c=K.cycles.find(x=>x.id===b.dataset.id);c.evals.splice(+b.dataset.i,1)}
@@ -688,16 +699,6 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  save();render()});
 $('#view').addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  if(f.id==='fint'){O().inter.push({id:uid(),nom:f.nom.value.trim(),du:f.du.value,au:f.au.value<f.du.value?f.du.value:f.au.value,classes:[...f.querySelectorAll('[name=cl]:checked')].map(x=>x.value)});OM='✅ Période ajoutée'}
- else if(f.id==='fbulk'){const L=bsel();if(!L.length){$('#bm').style.color='var(--ko)';$('#bm').textContent='⚠ Cochez au moins une classe ou un groupe';return}
-  const d=+f.dur.value,nb=+f.nb.value,j=+f.jour.value,a=f.hd.value?tm(f.hd.value):null,pl=j&&a!=null&&nb===1;let n=0;
-  for(const cl of L){const K=KL(cl);for(let i=0;i<nb;i++){const c={id:uid(),jour:pl?j:0,hd:pl?hm(a):'',hf:pl?hm(Math.min(23*60+55,a+d)):'',dur:d,sem:f.sem.value,inst:f.inst.value,prof:''};K.cren.push(c);
-    K.cycles.forEach(y=>{if(!y.cren||y.cren.length===K.cren.length-1)(y.cren=y.cren||[]).push(c.id)});n++}}
-  if(String(U.ef).startsWith('c:'))U.ef='all';if(U.ew&&f.sem.value!=='AB'&&f.sem.value!==U.ew)U.ew='';U.bsel=[];
-  OM=`✅ ${n} créneau(x) de ${fdur(d)} créé(s) pour ${L.length} classe(s) / groupe(s)`+(pl?` : ${JL[j]} ${hm(a)}`:(j&&nb>1?' (plusieurs par classe : à placer depuis le bac)':' : faites-les glisser du bac sur la grille'));
-  U.scr='grid';save();render();$('#grid')?.scrollIntoView({block:'start'});return}
- else if(f.id==='fcr'){const oc=selCl(),K=KL(oc),c={id:uid(),jour:0,hd:'',hf:'',dur:+f.dur.value,sem:f.sem.value,inst:'',prof:''};K.cren.push(c);
-  K.cycles.forEach(y=>{if(!y.cren||y.cren.length===K.cren.length-1)(y.cren=y.cren||[]).push(c.id)});if(String(U.ef).startsWith('c:')||String(U.ef).startsWith('i:'))U.ef='c:'+oc;if(U.ew&&c.sem!=='AB'&&c.sem!==U.ew)U.ew='';
-  OM=`✅ Créneau de ${fdur(c.dur)} créé : faites-le glisser du bac sur la grille`;U.scr='grid';save();render();$('#grid')?.scrollIntoView({block:'start'});return}
  else if(f.id==='fcl'){const L=[...new Set(f.noms.value.split(/[,;\n]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))],nv=f.niv.value;if(!L.length)return;
   const ty=f.typ.value==='groupe'?'groupe':'classe';let n=0;for(const c of L){if(S.classes[c])continue;KL(c).type=ty;if(nv)S.classes[c].niveau=nv;n++}U.cl=L[0];OM=`✅ ${n} ${ty==='groupe'?'groupe(s) d\'enseignement ajouté(s)':'classe(s) ajoutée(s)'}${n<L.length?' ('+(L.length-n)+' déjà présente(s))':''} : réglez niveau, enseignant et créneaux`}
  save();render()});
