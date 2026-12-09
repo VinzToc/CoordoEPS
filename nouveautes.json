@@ -1,10 +1,17 @@
 [
   {
+    "v": "1.9.1",
+    "date": "2026-12-09",
+    "items": [
+      "Co-responsables réservés aux niveaux « Section sportive » et « Groupe projet » (un seul effectif d'élèves, parfois plusieurs enseignants) : jusqu'à deux co-responsables, comptés dans le service, les conflits, la grille, les fichiers par enseignant et l'import SuiviProf EPS.",
+      "Les groupes d'enseignement gardent un seul enseignant responsable, pour rester cohérents avec l'import des élèves."
+    ]
+  },
+  {
     "v": "1.9.0",
     "date": "2026-12-09",
     "items": [
-      "Groupes d'enseignement 👥 : un second co-responsable peut être désigné (trois enseignants par groupe), pour les menus d'activités de 1re et de Terminale.",
-      "Chacun des trois enseignants voit les heures du groupe dans son service, ses conflits, sa grille, son fichier de programmation et son import SuiviProf EPS."
+      "Second co-responsable (remplacé en 1.9.1 : réservé aux sections sportives et groupes projets)."
     ]
   },
   {
@@ -20,9 +27,7 @@
     "date": "2026-12-09",
     "titre": "Co-responsable des groupes d'enseignement",
     "items": [
-      "Groupes d'enseignement 👥 : une seconde liste permet de désigner un enseignant co-responsable (tableau des classes et groupes, onglet Emplois du temps).",
-      "Le co-responsable est pris en compte partout : heures de service (les heures du groupe comptent pour les deux enseignants), conflits d'emploi du temps, grille filtrée par enseignant, planning annuel, fichier de programmation par enseignant, tableau de synthèse .xlsx et fiches élèves de MesAppsEPS.",
-      "Dans SuiviProf EPS, le groupe est coché automatiquement à l'import pour l'enseignant comme pour le co-responsable."
+      "Ajout d'enseignants co-responsables (remplacé en 1.9.1 : réservé aux sections sportives et groupes projets)."
     ]
   },
   {
