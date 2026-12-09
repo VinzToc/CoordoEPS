@@ -1,9 +1,21 @@
 [
   {
-    "v": "1.5.2",
+    "v": "1.6.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.6.0",
+    "date": "2026-12-09",
+    "titre": "Sauvegarde automatique",
+    "items": [
+      "Sauvegarde automatique dans le dossier de sauvegarde de MesAppsEPS Prof (ordinateur, Chrome ou Edge) : la programmation y est écrite quelques secondes après chaque modification, dans CoordoEPS_programmation_auto.json, avec une copie par jour (7 derniers jours conservés). Un autre dossier peut être choisi.",
+      "Si le navigateur demande d'autoriser à nouveau le dossier, un bandeau sous l'en-tête le signale : « Autoriser et reprendre ».",
+      "Nouveau bouton orange « 💾 Sauvegarder » : fichier .json complet sur l'appareil et écriture immédiate dans le dossier. Il clignote quand des modifications ne sont pas sauvegardées.",
+      "Sur un navigateur vide (nouvel ordinateur, données effacées), CoordoEPS propose de restaurer la dernière sauvegarde du dossier ; Partage → « Restaurer depuis le dossier ».",
+      "Alerte avant de fermer la page si des modifications ne sont pas sauvegardées, et numéro de version affiché à côté du titre."
     ]
   },
   {
