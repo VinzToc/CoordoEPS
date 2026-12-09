@@ -1,5 +1,13 @@
 [
   {
+    "v": "1.13.2",
+    "date": "2026-12-09",
+    "items": [
+      "Initiales des enseignants sur la grille : quand deux collègues ont les mêmes (ex. Vincent THOMAS et Vincent TOCQUIN → « VT »), elles sont allongées automatiquement (« VTh », « VTo »).",
+      "Nouvelle colonne « Initiales » dans le tableau des enseignants (Équipe) pour choisir sa propre abréviation (ex. THO, TOC) ; laissée vide, les initiales automatiques s'appliquent."
+    ]
+  },
+  {
     "v": "1.13.1",
     "date": "2026-12-09",
     "items": [
