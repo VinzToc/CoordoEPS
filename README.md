@@ -1,4 +1,4 @@
-# CoordoEPS (v1.13.3)
+# CoordoEPS (v1.13.4)
 Application du **coordonnateur EPS**, intégrée à MesAppsEPS Prof (identifiant d'application : `coordoeps`).
 Elle organise l'année de toute l'équipe, puis la transmet à chaque enseignant, qui l'importe dans **SuiviProf EPS**.
 
