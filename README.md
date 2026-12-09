@@ -1,8 +1,8 @@
-# CoordoEPS (v1.9.0)
+# CoordoEPS (v1.9.1)
 Application du **coordonnateur EPS**, intégrée à MesAppsEPS Prof (identifiant d'application : `coordoeps`).
 Elle organise l'année de toute l'équipe, puis la transmet à chaque enseignant, qui l'importe dans **SuiviProf EPS**.
 
-**Sans élèves** : la programmation se prépare en fin d'année, avant les listes Pronote. Elle repose uniquement sur les noms de classes et de groupes prévus, les périodes, les cycles, les dates d'évaluation (fin de période, fin de cycle, CCF), les APSA et la répartition des installations. La liste des classes et des groupes d'enseignement est celle de tout l'établissement, saisie dans CoordoEPS : aucun import d'élèves ni reprise des classes depuis la liste d'un enseignant (barre commune chargée avec `data-import="non"`). Chaque entrée a un type `classe` ou `groupe` (👥, comme les groupes d'enseignement du portail) et peut être renommée (✎). Niveaux : collège, lycée GT et pro, CAP, Section sportive, AS (créneaux hors heures d'EPS du service, comptés par le forfait AS), Groupe projet, Autre. Un groupe peut avoir jusqu'à deux co-responsables (`prof2`, `prof3`, menus d'activités 1re/Tle) : heures de service, conflits, grille, planning, fichiers par enseignant, synthèse et import SuiviProf le prennent en compte. À la rentrée, SuiviProf EPS fait correspondre chaque nom prévu avec la classe Pronote réelle.
+**Sans élèves** : la programmation se prépare en fin d'année, avant les listes Pronote. Elle repose uniquement sur les noms de classes et de groupes prévus, les périodes, les cycles, les dates d'évaluation (fin de période, fin de cycle, CCF), les APSA et la répartition des installations. La liste des classes et des groupes d'enseignement est celle de tout l'établissement, saisie dans CoordoEPS : aucun import d'élèves ni reprise des classes depuis la liste d'un enseignant (barre commune chargée avec `data-import="non"`). Chaque entrée a un type `classe` ou `groupe` (👥, comme les groupes d'enseignement du portail) et peut être renommée (✎). Niveaux : collège, lycée GT et pro, CAP, Section sportive, AS (créneaux hors heures d'EPS du service, comptés par le forfait AS), Groupe projet, Autre. Une entrée de niveau « Section sportive » ou « Groupe projet » peut avoir jusqu'à deux co-responsables (`prof2`, `prof3`) ; les groupes d'enseignement gardent un seul enseignant (cohérence avec l'import des élèves) : heures de service, conflits, grille, planning, fichiers par enseignant, synthèse et import SuiviProf le prennent en compte. À la rentrée, SuiviProf EPS fait correspondre chaque nom prévu avec la classe Pronote réelle.
 
 - **📅 Année** : « Préparer l'année suivante » (décale périodes, cycles et évaluations d'un nombre entier de semaines, efface interruptions et bascules A/B, recharge les vacances officielles, option : retirer les enseignants des classes).
    établissement, coordonnateur, rentrée et fin des cours, zone et vacances (calendrier officiel 2026-2027 intégré, mise à jour depuis data.education.gouv.fr), fériés (option Alsace-Moselle, Pentecôte), périodes interruptives par classe, trimestres/semestres, semaines A/B avec bascules. Mêmes règles que SuiviProf EPS.
@@ -18,7 +18,7 @@ Elle organise l'année de toute l'équipe, puis la transmet à chaque enseignant
  "org":{ calendrier identique à SuiviProf EPS : zone, debut, fin, vac, als, pent, ab, flip, inter, per },
  "profs":[{"id","nom","prenom","statut","ors","as","couleur"}],
  "inst":[{"id","nom","type","cap","rem"}],
- "classes":{"2NDE 1":{"type":"classe|groupe","niveau","prof","prof2","prof3" (groupe : co-responsables),"eval":"T|S","effectif",
+ "classes":{"2NDE 1":{"type":"classe|groupe","niveau","prof","prof2","prof3" (sections sportives et groupes projets : co-responsables),"eval":"T|S","effectif",
    "cren":[{"id","jour":1-6,"hd":"08:00","hf":"10:00","sem":"AB|A|B","inst","prof"}],
    "cycles":[{"id","nom","ca","du","au","cren":[ids],"inst","evals":[{"type","date"}]}]}}}
 ```
