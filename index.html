@@ -296,7 +296,16 @@ function repartir(n,cl){const K=KL(cl);if(!K.cren.length){OM="⚠ Ajoutez d'abor
 
 /* ───── Rendu ───── */
 const VIEWS={cal:renderCal,equipe:renderEquipe,edt:renderEdt,prog:renderProg,share:renderShare};
-function render(){if(!VIEWS[U.view])U.view='cal';document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===U.view));VIEWS[U.view]();saveU()}
+/* Après une modification, la vue est redessinée : on garde la position de défilement (page, tableaux, planning, grille) et le champ actif */
+let LASTV='';const SCR='#view .tw,#view .gt,#view .wg,#view .lst';
+const scrKey=(e,i)=>((e.closest('.card')?.querySelector('h3')?.textContent||'').trim()+'#'+i);
+function snap(){const M=new Map(),n=new Map();document.querySelectorAll(SCR).forEach(e=>{const c=e.closest('.card'),i=(n.get(c)||0);n.set(c,i+1);if(e.scrollTop||e.scrollLeft)M.set(scrKey(e,i),[e.scrollTop,e.scrollLeft])});
+ const a=document.activeElement;let f='';if(a&&a!==document.body&&$('#view').contains(a))f=['k','c','id','i','p','pt','o','g'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
+ return{M,y:scrollY,f:f?a.tagName.toLowerCase()+f:''}}
+function restore(k,keepY){const n=new Map();document.querySelectorAll(SCR).forEach(e=>{const c=e.closest('.card'),i=(n.get(c)||0);n.set(c,i+1);const v=k.M.get(scrKey(e,i));if(v){e.scrollTop=v[0];e.scrollLeft=v[1]}});
+ if(keepY)scrollTo(0,k.y);if(k.f){const e=$('#view').querySelector(k.f);if(e)try{e.focus({preventScroll:true})}catch(x){}}}
+function render(){if(!VIEWS[U.view])U.view='cal';document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===U.view));
+ const same=LASTV===U.view,k=same?snap():null,want=!!U.scr;VIEWS[U.view]();if(k)restore(k,!want);LASTV=U.view;saveU()}
 const head=(t,sub)=>{const m=OM;OM='';return `<div class="bar"><h2>${t}</h2><span class="msg" id="om">${esc(m)}</span></div>${sub?`<p class="help" style="margin-top:-4px">${sub}</p>`:''}`};
 const optP=(v,vide='— enseignant —')=>`<option value="">${vide}</option>`+S.profs.map(p=>`<option value="${p.id}" ${v===p.id?'selected':''}>${esc(pn(p.id))}</option>`).join('');
 const optI=(v,vide='— installation —')=>`<option value="">${vide}</option>`+S.inst.map(i=>`<option value="${i.id}" ${v===i.id?'selected':''}>${esc(i.nom)}</option>`).join('');
