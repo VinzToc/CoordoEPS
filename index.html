@@ -355,22 +355,35 @@ function renderCal(){const o=O(),cls=allCls();
  <div class="wks">${[...weeks()].map(([m,w])=>w.school?`<button class="${w.L}${o.flip.includes(m)?' fl':''}" data-o="flip" data-m="${m}">${esc(sh(m))}<b>${w.L}</b>${o.flip.includes(m)?'<br><small>↺ bascule</small>':''}</button>`:`<button class="vac" disabled>${esc(sh(m))}<br><small>vacances</small></button>`).join('')}</div></div></div>`;
  $('#view').innerHTML=h}
 
-function nextModal(){const o=O(),y=+o.debut.slice(0,4),nd=(y+1)+o.debut.slice(4),nf=(y+2)+o.fin.slice(4);
- modal(`<h3>➡️ Préparer l'année ${y+1}-${y+2}</h3><p class="help">Les classes, l'équipe, les installations et les créneaux sont conservés. Les périodes interruptives et les bascules A/B de l'année en cours sont effacées. Les vacances sont chargées depuis le calendrier officiel en ligne si possible, sinon à saisir.</p>
+function nextModal(){const o=O(),y=+o.debut.slice(0,4),nd=(y+1)+o.debut.slice(4),nf=(y+2)+o.fin.slice(4),nc=allCls().length,ncr=Object.values(S.classes).reduce((n,k)=>n+k.cren.length,0);
+ modal(`<h3>➡️ Préparer l'année ${y+1}-${y+2}</h3>
  <form id="f"><div class="rw"><label style="flex:1">Rentrée ${y+1}<input type="date" name="du" value="${nd}" required></label><label style="flex:1">Fin des cours<input type="date" name="au" value="${nf}" required></label></div>
+ <label>Point de départ</label>
+ <label class="chk" style="align-items:flex-start"><input type="radio" name="mode" value="modele" checked style="margin-top:3px"> <span><b>Reprendre la programmation ${y}-${y+1} comme modèle</b><br><span class="help">On garde les ${nc} classes et groupes, leurs niveaux et leurs ${ncr} créneaux (durée, fréquence). Tous les enseignants sont retirés (responsables et co-responsables) et tous les créneaux retournent dans le bac « à placer » pour construire les nouveaux emplois du temps.</span></span></label>
+ <label class="chk" style="align-items:flex-start"><input type="radio" name="mode" value="suite" style="margin-top:3px"> <span><b>Continuer avec la programmation actuelle</b><br><span class="help">Classes, créneaux placés et enseignants restent tels quels ; seules les dates changent.</span></span></label>
+ <div id="om1" style="margin-left:28px"><label class="chk"><input type="checkbox" name="ki" checked> Garder l'installation habituelle des créneaux</label></div>
+ <div id="om2" style="margin-left:28px" hidden><label class="chk"><input type="checkbox" name="pf"> Retirer quand même les enseignants (nouvelle répartition des services)</label></div>
  <label class="chk"><input type="checkbox" name="cy" checked> Reconduire les cycles et les évaluations (décalés du même nombre de semaines, donc mêmes jours)</label>
- <label class="chk"><input type="checkbox" name="pf"> Retirer les enseignants des classes (nouvelle répartition des services)</label>
- <label class="chk"><input type="checkbox" name="bk" checked> Télécharger d'abord la sauvegarde de l'année ${y}-${y+1}</label>
+ <label class="chk"><input type="checkbox" name="bk" checked> Télécharger d'abord la sauvegarde complète de l'année ${y}-${y+1}</label>
+ <p class="help">Dans les deux cas : l'équipe et les installations sont conservées ; les périodes interruptives et les bascules A/B sont effacées ; les vacances sont chargées depuis le calendrier officiel en ligne si possible, sinon à saisir.</p>
  <div class="bar"><button class="btn y">Préparer l'année</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button></div><p class="msg" id="nm"></p></form>`,m=>{
-  m.querySelector('#f').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.bk.checked)dlPack('');
+  const f=m.querySelector('#f'),sw=()=>{const md=f.mode.value==='modele';m.querySelector('#om1').hidden=!md;m.querySelector('#om2').hidden=md};f.querySelectorAll('[name=mode]').forEach(r=>r.onchange=sw);
+  f.onsubmit=async e=>{e.preventDefault();const md=f.mode.value==='modele';
+   if(f.bk.checked&&hasData()){dlBlob(new Blob([JSON.stringify(backup(),null,1)],{type:'application/json'}),`CoordoEPS_sauvegarde_${slug(S.etab)||'programmation'}_${annee()}.json`);marquer()}
    const w=Math.round(dd(o.debut,f.du.value)/7)*7,sd=d=>d?addD(d,w):d;
    o.debut=f.du.value;o.fin=f.au.value<f.du.value?addD(f.du.value,300):f.au.value;o.flip=[];o.inter=[];
    for(const t of ['T','S'])o.per[t].forEach((p,i,a)=>{p.du=i?sd(p.du):o.debut;p.au=i===a.length-1?o.fin:sd(p.au)});
-   for(const K of Object.values(S.classes)){if(f.pf.checked){K.prof='';K.prof2='';K.prof3='';K.cren.forEach(c=>c.prof='')}
-    if(f.cy.checked)K.cycles.forEach(c=>{c.du=sd(c.du);c.au=sd(c.au);(c.evals||[]).forEach(v=>v.date=sd(v.date))});else K.cycles=[]}
+   let nb=0;
+   for(const K of Object.values(S.classes)){
+    if(md||f.pf.checked){K.prof='';K.prof2='';K.prof3='';K.cren.forEach(c=>c.prof='')}
+    if(md)K.cren.forEach(c=>{c.dur=durM(c);c.jour=0;c.hd='';c.hf='';if(!f.ki.checked)c.inst='';semFix(c);nb++});
+    const cl=d=>d&&(d<o.debut?o.debut:d>o.fin?o.fin:d);
+    if(f.cy.checked)K.cycles.forEach(c=>{c.du=cl(sd(c.du));c.au=cl(sd(c.au));(c.evals||[]).forEach(v=>v.date=cl(sd(v.date)))});else K.cycles=[]}
    FER=WK=null;let vm;m.querySelector('#nm').textContent='Chargement du calendrier officiel…';
    try{o.vac=await vacNet();vm='vacances officielles chargées'}catch(x){o.vac=annee()==='2026-2027'?vacDef(o.zone):[];vm=o.vac.length?'calendrier 2026-2027 intégré':'⚠ vacances à saisir (calendrier officiel indisponible)'}
-   OM=`✅ Année ${annee()} préparée : ${vm}. Vérifiez les trimestres, les semaines A/B et les dates des cycles.`;U.view='cal';save();close();render();scrollTo(0,0)}})}
+   OM=md?`✅ Année ${annee()} préparée à partir du modèle : ${nb} créneau(x) dans le bac, enseignants à désigner ; ${vm}. Vérifiez les trimestres et les semaines A/B, puis placez les créneaux (Emplois du temps).`
+        :`✅ Année ${annee()} préparée : ${vm}. Vérifiez les trimestres, les semaines A/B et les dates des cycles.`;
+   U.view='cal';save();close();render();scrollTo(0,0)}})}
 
 /* 2. Équipe et installations */
 function renderEquipe(){let h=head('👥 Équipe et installations',"Les enseignants de l'équipe EPS, leurs obligations de service, et les installations sportives avec le nombre de classes qu'elles accueillent en même temps.")+'<div class="og">';

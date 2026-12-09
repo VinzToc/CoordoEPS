@@ -1,5 +1,15 @@
 [
   {
+    "v": "1.10.0",
+    "date": "2026-12-09",
+    "titre": "La programmation comme modèle pour l'année suivante",
+    "items": [
+      "« Préparer l'année suivante » propose deux points de départ. « Reprendre la programmation comme modèle » (par défaut) garde les classes, les groupes, les niveaux et les créneaux (durée, fréquence, installation si souhaité), retire tous les enseignants (responsables et co-responsables) et remet tous les créneaux dans le bac « à placer ».",
+      "« Continuer avec la programmation actuelle » garde tout tel quel et ne change que les dates (option pour retirer les enseignants).",
+      "Dans les deux cas : cycles et évaluations reconduits si souhaité (mêmes jours de la semaine, ramenés dans l'année scolaire), sauvegarde complète téléchargée avant le changement d'année."
+    ]
+  },
+  {
     "v": "1.9.1",
     "date": "2026-12-09",
     "items": [
