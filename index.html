@@ -538,7 +538,7 @@ function renderProg(){const cls=allCls(),oc=selCl();
   <td style="min-width:230px">${(c.evals||[]).map((v,i)=>{const ok=r.out.some(x=>x.date===v.date);return `<div class="evl"><select data-k="ev" data-id="${c.id}" data-i="${i}" data-p="type" aria-label="Type d'évaluation">${EVT.map(t=>`<option ${v.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="date" data-k="ev" data-id="${c.id}" data-i="${i}" data-p="date" value="${v.date||''}" aria-label="Date">${v.date&&!ok?'<b class="wa" title="Pas de séance de la classe ce jour-là (hors créneaux, vacances ou hors cycle)">⚠</b>':''}<button class="btn s k" data-o="ev-rm" data-id="${c.id}" data-i="${i}" aria-label="Retirer">✕</button></div>`}).join('')}<button class="btn s r" data-o="ev-add" data-id="${c.id}">＋ Évaluation</button></td>
   <td class="n">${c.du&&c.au&&c.cren?.length?`<b class="ok">${r.out.length}</b> · ${fh(hh)}${r.skip.length?`<br><span class="help" title="${esc(r.skip.map(x=>frD(x.date)+' : '+x.r).join('\n'))}">${r.skip.length} retirée(s) ⓘ</span>`:''}`:'<span class="help">à compléter</span>'}</td>
   <td><button class="btn s k" data-o="cy-rm" data-id="${c.id}">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="help">Aucun cycle : ajoutez-en ou répartissez l\'année.</td></tr>'}</tbody></table></div>
- <div class="rw"><button class="btn s y" data-o="cy-add">＋ Cycle</button><span class="help">ou répartir l'année en</span><input type="number" id="nrep" min="1" max="12" value="${Math.max(3,cy.length)}" style="width:70px" aria-label="Nombre de cycles"><button class="btn s r" data-o="rep">cycles de même durée</button><span class="sp"></span><button class="btn s r" data-o="copy">📋 Copier vers d'autres classes…</button></div>
+ <div class="rw"><button class="btn s y" data-o="cy-add">＋ Cycle</button><span class="help">ou répartir l'année en</span><input type="number" id="nrep" min="1" max="12" value="${Math.max(3,cy.length)}" style="width:70px" aria-label="Nombre de cycles"><button class="btn s r" data-o="rep">cycles de même durée</button><span class="sp"></span><button class="btn s r" data-o="dates" title="Mêmes périodes de cycles, chaque classe garde ses activités">📅 Mêmes dates pour d'autres classes / groupes…</button><button class="btn s r" data-o="copy" title="Cycles complets : activités, CA, dates, installations, évaluations">📋 Copier toute la programmation…</button></div>
  <div class="chips">${Object.keys(CAS).map(k=>`<span style="${ch[k]?'':'opacity:.45'}">${caTag(k)} ${ch[k]?fh(ch[k]):'non programmé'}</span>`).join('')}${ch['']?`<span>sans CA : ${fh(ch[''])}</span>`:''}</div>
  ${(w=>w.length?`<p class="wa">⚠ ${esc(w.join(' · '))}</p>`:'<p class="ok">✓ Programmation complète pour cette classe.</p>')(controles(oc))}</div>`;
  const nivs=[...new Set(cls.map(c=>KL(c).niveau))];
@@ -574,6 +574,21 @@ function gantt(){const o=O(),D0=o.debut,D1=addD(o.fin,1),N=Math.max(1,dd(D0,D1))
  h+='</div>';
  const lg=U.pc==='inst'?S.inst.map((i,n)=>[PAL[n%PAL.length],i.nom]):U.pc==='prof'?S.profs.map(p=>[p.couleur,pn(p.id)]):Object.keys(CAS).map(k=>[CAC[k],k+' · '+CAS[k].split(' ').slice(0,4).join(' ')+'…']);
  return h+`<div class="lgd">${lg.map(([c,t])=>`<span><span class="dot" style="background:${c}"></span>${esc(t)}</span>`).join('')}<span><span class="dot" style="background:rgba(255,255,255,.15)"></span>vacances</span><span>◆ évaluation · <b class="ko">◆</b> CCF / épreuve</span><span style="color:var(--c1)">┊ fin de trimestre / semestre</span></div>`}
+/* Mêmes dates de cycles pour plusieurs classes / groupes : le i-e cycle de chaque classe reçoit les dates du i-e cycle de la classe source ;
+   APSA, CA, installation et créneaux de chaque classe sont conservés ; cycles manquants créés « à définir ». */
+function datesModal(src){const S0=KL(src),SC=sortCy(S0).filter(c=>c.du&&c.au),cls=allCls().filter(c=>c!==src),nivs=[...new Set(cls.map(c=>KL(c).niveau))];
+ if(!SC.length){OM='⚠ Datez d\'abord les cycles de '+src;return render()}
+ modal(`<h3>📅 Dates des cycles de ${esc(lab(src))}</h3><p class="help">${SC.map((c,i)=>`${i+1}. ${esc(sh(c.du))} → ${esc(sh(c.au))}`).join(' · ')}</p>
+ <p class="help">Chaque classe ou groupe coché reçoit ces ${SC.length} périodes, dans l'ordre de ses propres cycles (1er cycle → 1re période…). Ses APSA, champs d'apprentissage, installations et créneaux ne changent pas ; les cycles manquants sont créés « à définir ». Les classes du même niveau sont cochées.</p>
+ <form id="f"><div class="lst" style="max-height:320px">${nivs.map(n=>`<div class="bkn"><b style="min-width:110px">${esc(n)}</b>${cls.filter(c=>KL(c).niveau===n).map(c=>`<label class="chk"><input type="checkbox" name="cl" value="${esc(c)}" ${KL(c).niveau===S0.niveau?'checked':''}> ${esc(lab(c))} <span class="help">(${KL(c).cycles.length})</span></label>`).join('')}</div>`).join('')||'<p class="help">Aucune autre classe.</p>'}</div>
+ <label class="chk"><input type="checkbox" name="ev" checked> Recaler les évaluations qui sortent du cycle sur sa dernière séance</label>
+ <div class="bar"><button class="btn">📅 Appliquer les dates</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button></div></form>`,m=>{
+  m.querySelector('#f').onsubmit=e=>{e.preventDefault();const f=e.target,T=[...f.querySelectorAll('[name=cl]:checked')].map(x=>x.value);if(!T.length)return;let nw=0,ex=0;
+   for(const t of T){const K=KL(t),cy=sortCy(K);
+    SC.forEach((sc,i)=>{let c=cy[i];if(!c){c={id:uid(),nom:'À définir',ca:'',inst:'',cren:K.cren.map(x=>x.id),evals:[]};K.cycles.push(c);nw++}c.du=sc.du;c.au=sc.au;
+     if(f.ev.checked)(c.evals||[]).forEach(v=>{if(v.date&&(v.date<c.du||v.date>c.au))v.date=evDefault(t,c)})});
+    ex+=Math.max(0,cy.length-SC.length)}
+   OM=`✅ Dates de ${SC.length} cycle(s) appliquées à ${T.length} classe(s) / groupe(s)`+(nw?` · ${nw} cycle(s) « À définir » créé(s)`:'')+(ex?` · ${ex} cycle(s) en plus non modifié(s)`:'');save();close();render()}})}
 function copyModal(src){const S0=KL(src),cls=allCls().filter(c=>c!==src);
  modal(`<h3>📋 Copier la programmation de ${esc(src)}</h3><p class="help">Les cycles (APSA, CA, dates, installation, évaluations) sont recopiés. Les créneaux sont repris dans le même ordre (1er créneau → 1er créneau…). Les classes du même niveau sont cochées.</p>
  <form id="f"><div class="lst">${cls.map(c=>`<label class="chk"><input type="checkbox" name="cl" value="${esc(c)}" ${KL(c).niveau===S0.niveau?'checked':''}> <b>${esc(c)}</b> <span class="help">${esc(KL(c).niveau)} · ${KL(c).cycles.length} cycle(s) · ${KL(c).cren.length} créneau(x)</span></label>`).join('')||'<p class="help">Aucune autre classe.</p>'}</div>
@@ -734,6 +749,7 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='cy-rm')K.cycles=K.cycles.filter(c=>c.id!==b.dataset.id);
  else if(a==='rep')repartir(Math.max(1,+$('#nrep').value||3),oc);
  else if(a==='copy')return copyModal(oc);
+ else if(a==='dates')return datesModal(oc);
  else return;
  save();render()});
 $('#view').addEventListener('submit',e=>{const f=e.target;e.preventDefault();

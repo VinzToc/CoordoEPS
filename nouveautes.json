@@ -1,9 +1,19 @@
 [
   {
-    "v": "1.10.2",
+    "v": "1.11.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.11.0",
+    "date": "2026-12-09",
+    "titre": "Mêmes dates de cycles pour plusieurs classes",
+    "items": [
+      "Programmation, cycles d'une classe : nouveau bouton « 📅 Mêmes dates pour d'autres classes / groupes… ». Cochez les classes et groupes (ceux du même niveau sont cochés) : chacun reçoit les mêmes périodes de cycles, dans l'ordre de ses propres cycles.",
+      "Les activités ne sont pas copiées : APSA, champs d'apprentissage, installations et créneaux de chaque classe restent les siens ; les cycles manquants sont créés « À définir ». Les évaluations qui sortent d'un cycle sont recalées sur sa dernière séance.",
+      "Le bouton « 📋 Copier toute la programmation… » reste disponible pour recopier aussi les activités."
     ]
   },
   {
