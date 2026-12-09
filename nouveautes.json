@@ -1,9 +1,16 @@
 [
   {
-    "v": "1.13.6",
+    "v": "1.13.7",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.13.6",
+    "date": "2026-12-09",
+    "items": [
+      "Services de l'équipe : la colonne « Écart » affiche simplement les heures au-delà de l'ORS (+x h), sans la mention « HSA » (ces heures peuvent relever d'HSA, d'IMP ou du Pacte)."
     ]
   },
   {
