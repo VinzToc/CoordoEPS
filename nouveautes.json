@@ -1,9 +1,18 @@
 [
   {
-    "v": "1.12.2",
+    "v": "1.13.1",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.13.0",
+    "date": "2026-12-09",
+    "items": [
+      "Planning annuel : les périodes interruptives (stages, examens, bac blanc…) apparaissent en hachures orange sur la ligne de chaque classe concernée, par-dessus les cycles.",
+      "Services et HSA : les heures d'une section sportive ou d'un projet sont réparties entre tous les enseignants présents au même horaire, qu'ils soient co-responsables ou désignés sur des créneaux simultanés (4 h à deux = 2 h chacun).",
+      "Un créneau attribué à un enseignant précis (« Enseignant du créneau ») n'est plus attribué en plus aux co-responsables."
     ]
   },
   {

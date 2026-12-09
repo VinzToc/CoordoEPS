@@ -117,6 +117,7 @@ tr[data-o]{cursor:pointer}
 .td{position:absolute;top:0;bottom:0;border-left:2px solid var(--ko);z-index:1}
 .cb{position:absolute;height:20px;border-radius:6px;font-size:.68rem;padding:2px 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#06231a;font-weight:800;border:1px solid #0006;cursor:pointer}
 .ev{position:absolute;width:11px;height:11px;margin-left:-5px;transform:rotate(45deg);background:#fff;border:2px solid #06231a;z-index:2;cursor:help}.ev.ccf{background:#ff3b3b}
+.ib{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(6,35,26,.78) 0 4px,rgba(255,143,67,.7) 4px 8px);border-left:2px solid #ff8f43;border-right:2px solid #ff8f43;z-index:2;cursor:help}
 .pl{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,214,10,.45)}
 .evl{display:flex;gap:4px;align-items:center;margin:3px 0;flex-wrap:nowrap}.evl select,.evl input{padding:4px 5px;font-size:13px}
 textarea{width:100%;resize:vertical}
@@ -277,7 +278,7 @@ const CO_NIV=['Section sportive','Groupe projet'];const hasCo=cl=>CO_NIV.include
 const coP=cl=>{if(!hasCo(cl))return[];const K=KL(cl);return[...new Set([K.prof2,K.prof3].filter(p=>p&&p!==K.prof))]};
 const profsOf=x=>[...new Set([x.prof,...(x.co||[])].filter(Boolean))];
 const pnCl=cl=>[KL(cl).prof,...coP(cl)].map(pn).filter(Boolean).join(' + ');
-const CRa=()=>allCls().flatMap(cl=>KL(cl).cren.map(c=>({cl,c,prof:crP(cl,c),co:coP(cl),inst:c.inst||''})));
+const CRa=()=>allCls().flatMap(cl=>KL(cl).cren.map(c=>({cl,c,prof:crP(cl,c),co:c.prof?[]:coP(cl),inst:c.inst||''})));
 const CR=()=>CRa().filter(x=>placed(x.c));
 const DUREES=[30,45,55,60,90,100,110,120,150,180,210,240];
 const ovl=(a,b)=>placed(a)&&placed(b)&&+a.jour===+b.jour&&tm(a.hd)<tm(b.hf)&&tm(b.hd)<tm(a.hf)&&(a.sem==='AB'||b.sem==='AB'||a.sem===b.sem);
@@ -286,7 +287,11 @@ const teaches=(pid,cl)=>KL(cl).prof===pid||coP(cl).includes(pid)||KL(cl).cren.so
 /* Service hebdomadaire : EPS (classes, groupes d'enseignement), section sportive, projets ; l'AS est comptée par le forfait (ses créneaux ne s'ajoutent pas).
    s.h = EPS + section + projets (heures comptées dans l'ORS avec le forfait AS) */
 function service(pid){const r={eps:0,sec:0,prj:0,h:0,cls:new Set()};for(const x of CRa())if(profsOf(x).includes(pid)){const n=KL(x.cl).niveau,v=dur(x.c)*wgt(x.c);r.cls.add(x.cl);
-  if(n==='AS')continue;const sh=v/Math.max(1,profsOf(x).length); /* section / projet partagé : heures réparties entre les enseignants (2 h à 2 = 1 h chacun) */
+  if(n==='AS')continue;
+  /* section / projet partagé : les heures d'un même horaire sont réparties entre tous les enseignants présents à cet horaire
+     (co-responsables, ou créneaux simultanés attribués à des enseignants différents) : 4 h à deux = 2 h chacun */
+  let P=new Set(profsOf(x));if(n==='Section sportive'||n==='Groupe projet')for(const y of CRa())if(y.cl===x.cl&&y.c!==x.c&&ovl(x.c,y.c))profsOf(y).forEach(q=>P.add(q));
+  const sh=v/Math.max(1,P.size);
   if(n==='Section sportive')r.sec+=sh;else if(n==='Groupe projet')r.prj+=sh;else r.eps+=v}
  r.h=r.eps+r.sec+r.prj;r.cls=[...r.cls];return r}
 /* Conflits hebdomadaires : un enseignant sur deux créneaux en même temps, une installation au-delà de sa capacité */
@@ -573,12 +578,13 @@ function gantt(){const o=O(),D0=o.debut,D1=addD(o.fin,1),N=Math.max(1,dd(D0,D1))
  for(const cl of cls){const K=KL(cl);if(K.niveau!==cur){cur=K.niveau;h+=`<div class="gr"><div class="gn">${esc(cur)}</div></div>`}
   const cy=sortCy(K).filter(c=>c.du&&c.au),lanes=[];cy.forEach(c=>{let i=lanes.findIndex(e=>e<c.du);if(i<0){i=lanes.length;lanes.push('')}lanes[i]=c.au;c._l=i});
   const H=Math.max(1,lanes.length)*23+5;
+  const ib=o.inter.filter(x=>x.du&&x.au&&(!x.classes.length||x.classes.includes(cl))).map(x=>`<i class="ib" style="left:${X(x.du)}%;width:${Math.max(.3,X(addD(x.au,1))-X(x.du))}%" title="${esc(x.nom+' · '+sh(x.du)+' → '+sh(x.au))}"></i>`).join('');
   const pl=(o.per[K.eval==='S'?'S':'T']||[]).slice(0,-1).filter(p=>p.au).map(p=>`<i class="pl" style="left:${X(addD(p.au,1))}%" title="Fin du ${esc(p.nom)}"></i>`).join('');
   const ev=cy.flatMap(c=>(c.evals||[]).filter(v=>v.date).map(v=>`<i class="ev${isCCF(v.type)?' ccf':''}" style="left:${X(v.date)}%;top:${7+c._l*23}px" title="${esc(v.type+' · '+c.nom+' · '+frD(v.date))}"></i>`)).join('');
-  h+=`<div class="gr"><div class="gl" data-o="pcl" data-c="${esc(cl)}">${esc(lab(cl))}<small>${esc(pnCl(cl)||'—')}</small></div><div class="trk" style="height:${H}px">${bg}${pl}${ev}${cy.map(c=>`<div class="cb" data-o="pcl" data-c="${esc(cl)}" style="left:${X(c.du)}%;width:calc(${X(addD(c.au,1))-X(c.du)}% - 2px);top:${3+c._l*23}px;background:${colOf(cl,c)}" title="${esc(cl+' · '+c.nom+(c.ca?' ('+c.ca+')':'')+' · '+sh(c.du)+' → '+sh(c.au)+(c.inst?' · '+inN(c.inst):''))}">${esc(c.nom)}</div>`).join('')}</div></div>`}
+  h+=`<div class="gr"><div class="gl" data-o="pcl" data-c="${esc(cl)}">${esc(lab(cl))}<small>${esc(pnCl(cl)||'—')}</small></div><div class="trk" style="height:${H}px">${bg}${ib}${pl}${ev}${cy.map(c=>`<div class="cb" data-o="pcl" data-c="${esc(cl)}" style="left:${X(c.du)}%;width:calc(${X(addD(c.au,1))-X(c.du)}% - 2px);top:${3+c._l*23}px;background:${colOf(cl,c)}" title="${esc(cl+' · '+c.nom+(c.ca?' ('+c.ca+')':'')+' · '+sh(c.du)+' → '+sh(c.au)+(c.inst?' · '+inN(c.inst):''))}">${esc(c.nom)}</div>`).join('')}</div></div>`}
  h+='</div>';
  const lg=U.pc==='inst'?S.inst.map((i,n)=>[PAL[n%PAL.length],i.nom]):U.pc==='prof'?S.profs.map(p=>[p.couleur,pn(p.id)]):Object.keys(CAS).map(k=>[CAC[k],k+' · '+CAS[k].split(' ').slice(0,4).join(' ')+'…']);
- return h+`<div class="lgd">${lg.map(([c,t])=>`<span><span class="dot" style="background:${c}"></span>${esc(t)}</span>`).join('')}<span><span class="dot" style="background:rgba(255,255,255,.15)"></span>vacances</span><span>◆ évaluation · <b class="ko">◆</b> CCF / épreuve</span><span style="color:var(--c1)">┊ fin de trimestre / semestre</span></div>`}
+ return h+`<div class="lgd">${lg.map(([c,t])=>`<span><span class="dot" style="background:${c}"></span>${esc(t)}</span>`).join('')}<span><span class="dot" style="background:rgba(255,255,255,.15)"></span>vacances</span><span><span class="dot" style="background:repeating-linear-gradient(45deg,#06231a 0 2px,#ff8f43 2px 4px);border-radius:3px"></span>période interruptive (stage, examens…)</span><span>◆ évaluation · <b class="ko">◆</b> CCF / épreuve</span><span style="color:var(--c1)">┊ fin de trimestre / semestre</span></div>`}
 /* Mêmes dates de cycles pour plusieurs classes / groupes : le i-e cycle de chaque classe reçoit les dates du i-e cycle de la classe source ;
    APSA, CA, installation et créneaux de chaque classe sont conservés ; cycles manquants créés « à définir ». */
 function datesModal(src){const S0=KL(src),SC=sortCy(S0).filter(c=>c.du&&c.au),cls=allCls().filter(c=>c!==src),nivs=[...new Set(cls.map(c=>KL(c).niveau))];
