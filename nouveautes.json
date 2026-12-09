@@ -1,5 +1,12 @@
 [
   {
+    "v": "1.10.1",
+    "date": "2026-12-09",
+    "items": [
+      "Grille de la semaine : les créneaux d'AS, de section sportive et de groupe projet prennent une couleur pâle de l'enseignant, avec un bord en pointillés, pour les distinguer des heures de classe (aussi dans le bac et sur le planning coloré par enseignant)."
+    ]
+  },
+  {
     "v": "1.10.0",
     "date": "2026-12-09",
     "titre": "La programmation comme modèle pour l'année suivante",
